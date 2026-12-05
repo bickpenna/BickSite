@@ -15,7 +15,6 @@ Usare la versione di Node indicata in `.nvmrc` (con nvm, eseguire `nvm install`)
 | `src/content/` | Contratto del provider, scelta dell’adapter e dati della homepage |
 | `tests/`, `scripts/` | Test del provider, verifica del report LCOV e dell’HTML prodotto |
 | `.github/workflows/` | Controlli delle PR e pubblicazione su Pages |
-| `docs/analisi-e-architettura.md` | Architettura, verifiche e storico degli interventi |
 
 ## Verifiche e build
 

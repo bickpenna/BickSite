@@ -14,6 +14,7 @@ Usare la versione di Node indicata in `.nvmrc` (con nvm, eseguire `nvm install`)
 | `src/pages/` | Route statiche Astro |
 | `src/content/` | Contratto del provider, scelta dell’adapter e dati della homepage |
 | `tests/`, `scripts/` | Test del provider, verifica del report LCOV e dell’HTML prodotto |
+| `.github/workflows/` | Controlli delle PR e pubblicazione su Pages |
 | `docs/analisi-e-architettura.md` | Architettura, verifiche e storico degli interventi |
 
 ## Verifiche e build
@@ -35,4 +36,4 @@ L’analisi locale richiede SonarScanner CLI, `SONAR_TOKEN`, `SONAR_HOST_URL=htt
 
 Aprire i branch di lavoro da `develop` e indirizzare le PR a `develop`. Per un rilascio, aprire una PR da `develop` a `main`. Su entrambi i branch sono obbligatori i check GitHub Actions **Verifiche Astro** e **Quality Gate Sonar**, con il branch della PR aggiornato e le conversazioni risolte.
 
-La prima PR verso `develop` introduce il workflow GitHub Actions per le verifiche e il deploy su Pages da `main`.
+Il workflow `Verifica e pubblicazione` testa la revisione della PR e ripete i controlli sui push a `develop` e `main`. Su `main` pubblica l’artefatto già verificato dopo l’esito positivo di entrambi i job. Verificare il job **Pubblica su Pages** in Actions e il relativo deployment nell’ambiente `github-pages`. L’indirizzo previsto è [bickpenna.github.io/BickSite](https://bickpenna.github.io/BickSite/).

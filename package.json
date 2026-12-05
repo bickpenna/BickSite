@@ -1,0 +1,26 @@
+{
+  "name": "bicksite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "test": "node --test tests/*.test.mjs",
+    "test:coverage": "node --experimental-test-coverage --test-coverage-include-all --test-coverage-include='src/**/*.{js,mjs,ts}' --test-coverage-exclude='**/*.d.ts' --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test tests/*.test.mjs && node scripts/check-coverage.mjs",
+    "check": "astro check",
+    "build": "astro build",
+    "check:build": "node scripts/check-build.mjs",
+    "pretest:coverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\""
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "cheerio": "1.2.0",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "astro": "7.4.14"
+  }
+}

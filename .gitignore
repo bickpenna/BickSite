@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Astro build output and cache
+dist/
+.astro/
+
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+
+# Logs and debug output
+*.log
+logs/
+debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# macOS and editor files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+
+# Test and analysis output
+coverage/
+.scannerwork/

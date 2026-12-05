@@ -1,0 +1,310 @@
+<!DOCTYPE html><html lang="it"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>bickpenna — Chi sono &amp; CV</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'paper': '#FFFFFF',
+        'grid-line': '#E2E8F0',
+        'bic-blue': '#1D4ED8',
+        'bic-black': '#111827',
+        'bic-red': '#DC2626',
+        'bic-green': '#15803D',
+        'highlighter-yellow': '#FEF08A',
+        'highlighter-green': '#BBF7D0',
+        'highlighter-pink': '#FBCFE8',
+        'light-primary': '#1D4ED8',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#DC2626',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#15803D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#111827',
+        'light-surface-container': '#F8FAFC',
+        'light-on-surface-variant': '#1D4ED8',
+        'light-outline': '#111827',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Permanent Marker"', 'sans-serif'],
+        'headline': ['"Permanent Marker"', 'sans-serif'],
+        'title': ['"Truculenta"', 'sans-serif'],
+        'body': ['"Truculenta"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&amp;family=Spline+Sans+Mono:wght@400;500;600;700&amp;family=Truculenta:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    .notebook-grid {
+      background-color: #FFFFFF;
+      background-image: linear-gradient(to right, #E2E8F0 1px, transparent 1px), linear-gradient(to bottom, #E2E8F0 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .hand-card {
+      border-radius: 14px 5px 16px 6px / 6px 16px 5px 14px;
+      box-shadow: 4px 4px 0px #111827;
+    }
+    .hand-btn {
+      border-radius: 10px 4px 12px 5px / 5px 12px 4px 10px;
+      box-shadow: 3px 3px 0px #111827;
+    }
+  </style>
+</head>
+<body class="notebook-grid text-bic-black min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-paper">
+    <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-lg">
+      <a href="../home-desktop/HomeDesktop.html" class="flex items-center gap-gutter-sm group">
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-bic-black tracking-tight group-hover:text-bic-blue transition-colors duration-state-change">bickpenna</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-bic-red -rotate-3 hidden sm:inline-block">* dev</span>
+      </a>
+
+      <nav aria-label="Navigazione principale" class="flex items-center gap-gutter-xl">
+        <a href="../home-desktop/HomeDesktop.html" class="font-label text-label-lg text-bic-blue hover:text-bic-black transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Home</span>
+        </a>
+        <a href="../progetti-desktop/ProgettiDesktop.html" class="font-label text-label-lg text-bic-blue hover:text-bic-black transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Progetti</span>
+        </a>
+        <a href="../chi-sono-cv-desktop/ChiSonoCvDesktop.html" aria-current="page" class="font-label text-label-lg text-bic-black underline decoration-bic-red decoration-wavy decoration-2 underline-offset-4">
+          <span data-design-text-token="label-lg">Chi sono &amp; CV</span>
+        </a>
+        <a href="../richiedi-sito-desktop/RichiediSitoDesktop.html" class="hand-btn bg-highlighter-yellow border-2 border-bic-black px-gutter-md py-gutter-xs font-label text-label-lg text-bic-black hover:-translate-y-0.5 transition-transform duration-state-change">
+          <span data-design-text-token="label-lg">Richiedi un sito</span>
+        </a>
+      </nav>
+    </div>
+    <svg class="w-full h-3 text-bic-black" viewBox="0 0 1200 12" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path d="M0 6 Q 40 1, 80 6 T 160 6 T 240 6 T 320 6 T 400 6 T 480 6 T 560 6 T 640 6 T 720 6 T 800 6 T 880 6 T 960 6 T 1040 6 T 1120 6 T 1200 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+  </header>
+
+  <main class="flex-1 max-w-6xl mx-auto w-full px-gutter-lg py-gutter-xl flex flex-col gap-section">
+
+    <!-- Intro Section -->
+    <section class="hand-card bg-paper border-2 border-bic-black p-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-center">
+      <div class="md:col-span-4 flex flex-col items-center gap-gutter-sm">
+        <div class="hand-card border-2 border-bic-black p-gutter-xs bg-paper -rotate-2">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBB9FBH4faimmNa3zOJkbR6hgn1czhI7fC_oHF8q64my0MU2BP7VkNQQj4GqxJAwvRlO7CYXKya7ThuIAAidD11Wzyjbjtkc2_6EEd72DeOVvkn39q8B4VLPXMMeQqGzJ5CwOB12teUZYlS_2GwbdWNSHN7Un3zWTXeDhjmW5eX_c5IqMWiOAUEv20AVJLMK7eeJABbqQhgSc5fbSUYloNWMumKwcMbF876wN9k8yq4D6invogmbdCwoje7" alt="Ritratto sviluppatore bickpenna" class="w-56 h-56 object-cover rounded-sm">
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-bic-red">* Napoli / Remoto</span>
+      </div>
+
+      <div class="md:col-span-8 flex flex-col gap-gutter-md">
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-bic-black">
+          Ciao, sono <span class="bg-highlighter-yellow px-gutter-xs">bickpenna</span>
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-bic-blue text-pretty">
+          Sviluppatore web freelance con formazione in <span class="bg-highlighter-yellow px-gutter-xs text-bic-black font-bold">Informatica</span>. Scrivo interfacce veloci e accessibili partendo sempre da carta, penna a sfera e tanta attenzione per chi dovrà usare il sito ogni giorno.
+        </p>
+        <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+          <a href="#" class="font-label text-label-lg text-bic-blue underline decoration-bic-red decoration-wavy underline-offset-4">GitHub ↗</a>
+          <a href="#" class="font-label text-label-lg text-bic-blue underline decoration-bic-red decoration-wavy underline-offset-4">LinkedIn ↗</a>
+          <a href="mailto:ciao@bickpenna.it" class="font-label text-label-lg text-bic-blue underline decoration-bic-red decoration-wavy underline-offset-4">ciao@bickpenna.it</a>
+          <a href="../richiedi-sito-desktop/RichiediSitoDesktop.html" class="hand-btn bg-highlighter-yellow border-2 border-bic-black px-gutter-md py-gutter-xs font-label text-label-lg text-bic-black hover:-translate-y-0.5 transition-transform duration-state-change">
+            <span data-design-text-token="label-lg">Scarica CV in PDF</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two Columns Desktop CV -->
+    <section class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left Column: Timeline Esperienze -->
+      <div class="md:col-span-7 flex flex-col gap-gutter-lg">
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-bic-black">
+          Esperienze &amp; Progetti
+        </h2>
+
+        <div class="relative pl-gutter-xl border-l-2 border-dashed border-bic-black flex flex-col gap-gutter-xl">
+          <!-- Milestone 1 -->
+          <article class="relative hand-card bg-paper border-2 border-bic-black p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="absolute -left-10 top-6 w-5 h-5 rounded-full bg-highlighter-yellow border-2 border-bic-black" aria-hidden="true"></span>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-bic-black">Sviluppatore Web Freelance</h3>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-bic-red tabular-nums">2023 — Oggi</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-bic-blue">
+              Progettazione e sviluppo end-to-end di siti vetrina, portali no-profit e web app leggere per piccole imprese e professionisti.
+            </p>
+          </article>
+
+          <!-- Milestone 2 -->
+          <article class="relative hand-card bg-paper border-2 border-bic-black p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="absolute -left-10 top-6 w-5 h-5 rounded-full bg-paper border-2 border-bic-blue" aria-hidden="true"></span>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-bic-black">Frontend Developer — Studio Web Meridiano</h3>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-bic-blue tabular-nums">2021 — 2023</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-bic-blue">
+              Sviluppo di interfacce accessibili WCAG AA, design system riutilizzabili e ottimizzazione Core Web Vitals su progetti editoriali.
+            </p>
+          </article>
+
+          <!-- Milestone 3 -->
+          <article class="relative hand-card bg-paper border-2 border-bic-black p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="absolute -left-10 top-6 w-5 h-5 rounded-full bg-paper border-2 border-bic-green" aria-hidden="true"></span>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-bic-black">Collaboratore Tecnico No-Profit</h3>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-bic-green tabular-nums">2020 — 2021</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-bic-blue">
+              Realizzazione di portali per associazioni culturali locali con moduli di iscrizione volontari e gestione autonoma dei contenuti.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Right Column: Formazione, Stack, Lingue -->
+      <div class="md:col-span-5 flex flex-col gap-gutter-lg">
+        <!-- Formazione -->
+        <div class="hand-card bg-paper border-2 border-bic-black p-gutter-lg flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-bic-red">// FORMAZIONE</span>
+          <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-bic-black">Laurea in Informatica</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-bic-blue">
+            Università degli Studi di Napoli Federico II — Focus su ingegneria del software, basi di dati e interazione uomo-macchina.
+          </p>
+        </div>
+
+        <!-- Stack Tecnologico -->
+        <div class="hand-card bg-paper border-2 border-bic-black p-gutter-lg flex flex-col gap-gutter-md">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-bic-green">✓ STACK TECNOLOGICO</span>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-bic-black">Frontend</span>
+            <div class="flex flex-wrap gap-gutter-xs">
+              <span class="font-label text-label-md text-bic-blue border border-bic-blue rounded-sm px-gutter-sm py-gutter-xs">HTML5 / CSS3</span>
+              <span class="font-label text-label-md text-bic-blue border border-bic-blue rounded-sm px-gutter-sm py-gutter-xs">Tailwind CSS</span>
+              <span class="font-label text-label-md text-bic-blue border border-bic-blue rounded-sm px-gutter-sm py-gutter-xs">JavaScript / TS</span>
+              <span class="font-label text-label-md text-bic-blue border border-bic-blue rounded-sm px-gutter-sm py-gutter-xs">React / Astro</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-bic-black">CMS / Backend</span>
+            <div class="flex flex-wrap gap-gutter-xs">
+              <span class="font-label text-label-md text-bic-green border border-bic-green rounded-sm px-gutter-sm py-gutter-xs">Node.js</span>
+              <span class="font-label text-label-md text-bic-green border border-bic-green rounded-sm px-gutter-sm py-gutter-xs">PostgreSQL</span>
+              <span class="font-label text-label-md text-bic-green border border-bic-green rounded-sm px-gutter-sm py-gutter-xs">Sanity / Directus</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-bic-black">DevOps / Tools</span>
+            <div class="flex flex-wrap gap-gutter-xs">
+              <span class="font-label text-label-md text-bic-red border border-bic-red rounded-sm px-gutter-sm py-gutter-xs">Git / GitHub</span>
+              <span class="font-label text-label-md text-bic-red border border-bic-red rounded-sm px-gutter-sm py-gutter-xs">Docker</span>
+              <span class="font-label text-label-md text-bic-red border border-bic-red rounded-sm px-gutter-sm py-gutter-xs">Cloudflare / Vercel</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lingue -->
+        <div class="hand-card bg-paper border-2 border-bic-black p-gutter-lg flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-bic-blue">// LINGUE</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-bic-blue">
+            <strong class="text-bic-black">Italiano:</strong> Madrelingua<br>
+            <strong class="text-bic-black">Inglese:</strong> B2 / C1 (Tecnico e conversazione)
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Common Footer -->
+  <footer class="mt-section bg-paper">
+    <svg class="w-full h-5 text-bic-black" viewBox="0 0 1200 20" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path d="M0 6 Q 60 2, 120 7 T 240 5 T 360 7 T 480 5 T 600 7 T 720 5 T 840 7 T 960 5 T 1080 7 T 1200 6" stroke="currentColor" stroke-width="2"></path>
+      <path d="M0 14 Q 80 18, 160 13 T 320 15 T 480 13 T 640 15 T 800 13 T 960 15 T 1120 13 T 1200 14" stroke="#1D4ED8" stroke-width="1.5"></path>
+    </svg>
+    <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-xl grid grid-cols-12 gap-gutter-lg items-start">
+      <div class="col-span-4 flex flex-col gap-gutter-sm">
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-bic-black">bickpenna</span>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-bic-blue">
+          Sviluppatore web freelance. Siti veloci, accessibili e disegnati con la cura di un blocco appunti.
+        </p>
+      </div>
+      <div class="col-span-4 flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-bic-red">// PAGINE</span>
+        <div class="flex flex-wrap gap-x-gutter-lg gap-y-gutter-xs">
+          <a href="../home-desktop/HomeDesktop.html" class="font-label text-label-md text-bic-blue hover:text-bic-black">Home</a>
+          <a href="../progetti-desktop/ProgettiDesktop.html" class="font-label text-label-md text-bic-blue hover:text-bic-black">Progetti</a>
+          <a href="../chi-sono-cv-desktop/ChiSonoCvDesktop.html" class="font-label text-label-md text-bic-blue hover:text-bic-black">Chi sono &amp; CV</a>
+          <a href="../richiedi-sito-desktop/RichiediSitoDesktop.html" class="font-label text-label-md text-bic-blue hover:text-bic-black">Richiedi un sito</a>
+        </div>
+      </div>
+      <div class="col-span-4 flex flex-col gap-gutter-xs items-end text-right">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-bic-green">✓ CONTATTI DIRETTI</span>
+        <a href="mailto:ciao@bickpenna.it" class="font-label text-label-lg text-bic-blue underline decoration-bic-red decoration-wavy underline-offset-4">ciao@bickpenna.it</a>
+        <div class="flex items-center gap-gutter-md pt-gutter-xs">
+          <a href="#" class="font-label text-label-md text-bic-black hover:text-bic-blue">GitHub</a>
+          <a href="#" class="font-label text-label-md text-bic-black hover:text-bic-blue">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+
+</body></html>

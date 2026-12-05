@@ -1,0 +1,375 @@
+<!DOCTYPE html><html lang="it"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>bickpenna — Richiedi un sito &amp; Preventivo</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'paper': '#FFFFFF',
+        'grid-line': '#E2E8F0',
+        'bic-blue': '#1D4ED8',
+        'bic-black': '#111827',
+        'bic-red': '#DC2626',
+        'bic-green': '#15803D',
+        'highlighter-yellow': '#FEF08A',
+        'highlighter-green': '#BBF7D0',
+        'highlighter-pink': '#FBCFE8',
+        'light-primary': '#1D4ED8',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#DC2626',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#15803D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#111827',
+        'light-surface-container': '#F8FAFC',
+        'light-on-surface-variant': '#1D4ED8',
+        'light-outline': '#111827',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Permanent Marker"', 'sans-serif'],
+        'headline': ['"Permanent Marker"', 'sans-serif'],
+        'title': ['"Truculenta"', 'sans-serif'],
+        'body': ['"Truculenta"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&amp;family=Spline+Sans+Mono:wght@400;500;600;700&amp;family=Truculenta:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    .notebook-grid {
+      background-color: #FFFFFF;
+      background-image: linear-gradient(to right, #E2E8F0 1px, transparent 1px), linear-gradient(to bottom, #E2E8F0 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .hand-card {
+      border-radius: 14px 5px 16px 6px / 6px 16px 5px 14px;
+      box-shadow: 4px 4px 0px #111827;
+    }
+    .hand-btn {
+      border-radius: 10px 4px 12px 5px / 5px 12px 4px 10px;
+      box-shadow: 3px 3px 0px #111827;
+    }
+    .hand-chip {
+      border-radius: 9999px 85% 95% 88% / 88% 95% 85% 9999px;
+    }
+  </style>
+</head>
+<body class="notebook-grid text-bic-black min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-paper">
+    <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-lg">
+      <a href="../home-desktop/HomeDesktop.html" class="flex items-center gap-gutter-sm group">
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-bic-black tracking-tight group-hover:text-bic-blue transition-colors duration-state-change">bickpenna</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-bic-red -rotate-3 hidden sm:inline-block">* dev</span>
+      </a>
+
+      <nav aria-label="Navigazione principale" class="flex items-center gap-gutter-xl">
+        <a href="../home-desktop/HomeDesktop.html" class="font-label text-label-lg text-bic-blue hover:text-bic-black transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Home</span>
+        </a>
+        <a href="../progetti-desktop/ProgettiDesktop.html" class="font-label text-label-lg text-bic-blue hover:text-bic-black transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Progetti</span>
+        </a>
+        <a href="../chi-sono-cv-desktop/ChiSonoCvDesktop.html" class="font-label text-label-lg text-bic-blue hover:text-bic-black transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Chi sono &amp; CV</span>
+        </a>
+        <a href="../richiedi-sito-desktop/RichiediSitoDesktop.html" aria-current="page" class="hand-btn bg-highlighter-yellow border-2 border-bic-black px-gutter-md py-gutter-xs font-label text-label-lg text-bic-black underline decoration-bic-red decoration-wavy underline-offset-4">
+          <span data-design-text-token="label-lg">Richiedi un sito</span>
+        </a>
+      </nav>
+    </div>
+    <svg class="w-full h-3 text-bic-black" viewBox="0 0 1200 12" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path d="M0 6 Q 40 1, 80 6 T 160 6 T 240 6 T 320 6 T 400 6 T 480 6 T 560 6 T 640 6 T 720 6 T 800 6 T 880 6 T 960 6 T 1040 6 T 1120 6 T 1200 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+  </header>
+
+  <main class="flex-1 max-w-5xl mx-auto w-full px-gutter-lg py-gutter-xl flex flex-col gap-section">
+
+    <!-- Header 3 Steps -->
+    <section class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-bic-red bg-paper px-gutter-xs rounded-sm inline-block w-fit">* PREVENTIVO SU MISURA</span>
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-bic-black">
+          Richiedi il tuo <span class="bg-highlighter-yellow px-gutter-sm">sito web</span>
+        </h1>
+      </div>
+
+      <!-- 3 Steps connected by hand-drawn arrows -->
+      <div class="grid grid-cols-1 md:grid-cols-11 gap-gutter-sm items-center">
+        <div class="md:col-span-3 hand-card bg-paper border-2 border-bic-black p-gutter-md flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-bic-red">STEP 1</span>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-bic-black">Raccontami l&#39;idea</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-bic-blue">Compila gli appunti qui sotto in 2 minuti.</p>
+        </div>
+
+        <div class="hidden md:flex md:col-span-1 justify-center">
+          <svg class="w-10 h-6 text-bic-red" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12 H34"></path>
+            <path d="M28 6 L36 12 L28 18"></path>
+          </svg>
+        </div>
+
+        <div class="md:col-span-3 hand-card bg-paper border-2 border-bic-black p-gutter-md flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-bic-blue">STEP 2</span>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-bic-black">Proposta su misura</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-bic-blue">Ricevi tempi e costi chiari entro 24 ore.</p>
+        </div>
+
+        <div class="hidden md:flex md:col-span-1 justify-center">
+          <svg class="w-10 h-6 text-bic-red" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12 H34"></path>
+            <path d="M28 6 L36 12 L28 18"></path>
+          </svg>
+        </div>
+
+        <div class="md:col-span-3 hand-card bg-paper border-2 border-bic-black p-gutter-md flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-bic-green">STEP 3</span>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-bic-black">Sviluppo e online</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-bic-blue">Test insieme e messa online senza pensieri.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Notebook Form -->
+    <form id="quote-form" class="hand-card bg-paper border-2 border-bic-black p-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Dati di contatto -->
+      <fieldset class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+        <legend data-design-text-token="headline-md" class="font-headline text-headline-md text-bic-black mb-gutter-md">
+          1. I tuoi contatti
+        </legend>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-bic-black">Nome *</span>
+          <input type="text" required placeholder="Es. Giulia Bianchi" class="w-full bg-paper border-0 border-b-2 border-bic-black px-gutter-sm py-gutter-sm font-body text-body-lg text-bic-blue placeholder:text-bic-blue/50 focus:ring-0 focus:border-bic-red">
+        </label>
+
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-bic-black">Email *</span>
+          <input type="email" required placeholder="giulia@studio.it" class="w-full bg-paper border-0 border-b-2 border-bic-black px-gutter-sm py-gutter-sm font-body text-body-lg text-bic-blue placeholder:text-bic-blue/50 focus:ring-0 focus:border-bic-red">
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-bic-black">Azienda / Attività</span>
+          <input type="text" placeholder="Es. Bottega Verdi" class="w-full bg-paper border-0 border-b-2 border-bic-black px-gutter-sm py-gutter-sm font-body text-body-lg text-bic-blue placeholder:text-bic-blue/50 focus:ring-0 focus:border-bic-red">
+        </label>
+      </fieldset>
+
+      <!-- Tipologia di sito -->
+      <fieldset class="flex flex-col gap-gutter-md">
+        <legend data-design-text-token="headline-md" class="font-headline text-headline-md text-bic-black mb-gutter-xs">
+          2. Tipologia di sito
+        </legend>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-gutter-md">
+          <label class="cursor-pointer">
+            <input type="radio" name="site_type" value="vetrina" checked class="sr-only peer">
+            <div class="hand-card border-2 border-bic-black p-gutter-md bg-paper peer-checked:bg-highlighter-yellow transition-colors duration-state-change">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-bic-black block">Sito Vetrina / Portfolio</span>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="site_type" value="restyling" class="sr-only peer">
+            <div class="hand-card border-2 border-bic-black p-gutter-md bg-paper peer-checked:bg-highlighter-yellow transition-colors duration-state-change">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-bic-black block">Restyling sito esistente</span>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="site_type" value="landing" class="sr-only peer">
+            <div class="hand-card border-2 border-bic-black p-gutter-md bg-paper peer-checked:bg-highlighter-yellow transition-colors duration-state-change">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-bic-black block">Landing Page</span>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="site_type" value="altro" class="sr-only peer">
+            <div class="hand-card border-2 border-bic-black p-gutter-md bg-paper peer-checked:bg-highlighter-yellow transition-colors duration-state-change">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-bic-black block">Altro / Web App</span>
+            </div>
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- Funzionalità desiderate -->
+      <fieldset class="flex flex-col gap-gutter-md">
+        <legend data-design-text-token="headline-md" class="font-headline text-headline-md text-bic-black mb-gutter-xs">
+          3. Funzionalità desiderate
+        </legend>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <label class="flex items-center gap-gutter-sm cursor-pointer">
+            <input type="checkbox" checked class="w-5 h-5 border-2 border-bic-black text-bic-green rounded-sm focus:ring-bic-green">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-bic-blue">Blog / News</span>
+          </label>
+          <label class="flex items-center gap-gutter-sm cursor-pointer">
+            <input type="checkbox" checked class="w-5 h-5 border-2 border-bic-black text-bic-green rounded-sm focus:ring-bic-green">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-bic-blue">Form di contatto</span>
+          </label>
+          <label class="flex items-center gap-gutter-sm cursor-pointer">
+            <input type="checkbox" class="w-5 h-5 border-2 border-bic-black text-bic-green rounded-sm focus:ring-bic-green">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-bic-blue">Gestione autonoma contenuti</span>
+          </label>
+          <label class="flex items-center gap-gutter-sm cursor-pointer">
+            <input type="checkbox" checked class="w-5 h-5 border-2 border-bic-black text-bic-green rounded-sm focus:ring-bic-green">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-bic-blue">Ottimizzazione SEO</span>
+          </label>
+          <label class="flex items-center gap-gutter-sm cursor-pointer">
+            <input type="checkbox" class="w-5 h-5 border-2 border-bic-black text-bic-green rounded-sm focus:ring-bic-green">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-bic-blue">Altro (specifica sotto)</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- Budget & Tempistiche -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-xl">
+        <fieldset class="flex flex-col gap-gutter-sm">
+          <legend data-design-text-token="title-lg" class="font-title text-title-lg text-bic-black mb-gutter-xs">4. Budget indicativo</legend>
+          <div class="flex flex-wrap gap-gutter-sm">
+            <label class="cursor-pointer">
+              <input type="radio" name="budget" value="&lt;1000" class="sr-only peer">
+              <span class="hand-chip inline-block px-gutter-md py-gutter-xs border-2 border-bic-blue text-bic-blue font-label text-label-md peer-checked:bg-highlighter-yellow peer-checked:border-bic-black peer-checked:text-bic-black">&lt; 1.000 €</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="budget" value="1000-2500" checked class="sr-only peer">
+              <span class="hand-chip inline-block px-gutter-md py-gutter-xs border-2 border-bic-blue text-bic-blue font-label text-label-md peer-checked:bg-highlighter-yellow peer-checked:border-bic-black peer-checked:text-bic-black">1.000 – 2.500 €</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="budget" value="2500+" class="sr-only peer">
+              <span class="hand-chip inline-block px-gutter-md py-gutter-xs border-2 border-bic-blue text-bic-blue font-label text-label-md peer-checked:bg-highlighter-yellow peer-checked:border-bic-black peer-checked:text-bic-black">2.500 € +</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="flex flex-col gap-gutter-sm">
+          <legend data-design-text-token="title-lg" class="font-title text-title-lg text-bic-black mb-gutter-xs">5. Tempistiche</legend>
+          <div class="flex flex-wrap gap-gutter-sm">
+            <label class="cursor-pointer">
+              <input type="radio" name="timeline" value="subito" class="sr-only peer">
+              <span class="hand-chip inline-block px-gutter-md py-gutter-xs border-2 border-bic-red text-bic-red font-label text-label-md peer-checked:bg-highlighter-yellow peer-checked:border-bic-black peer-checked:text-bic-black">Entro 3 settimane</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="timeline" value="1-2mesi" checked class="sr-only peer">
+              <span class="hand-chip inline-block px-gutter-md py-gutter-xs border-2 border-bic-red text-bic-red font-label text-label-md peer-checked:bg-highlighter-yellow peer-checked:border-bic-black peer-checked:text-bic-black">1 – 2 mesi</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="timeline" value="flessibile" class="sr-only peer">
+              <span class="hand-chip inline-block px-gutter-md py-gutter-xs border-2 border-bic-red text-bic-red font-label text-label-md peer-checked:bg-highlighter-yellow peer-checked:border-bic-black peer-checked:text-bic-black">Flessibile</span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- Descrizione progetto -->
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="title-lg" class="font-title text-title-lg text-bic-black">6. Raccontami il progetto</span>
+        <textarea rows="4" placeholder="Obiettivi, esempi di siti che ti piacciono, o qualsiasi dettaglio utile..." class="notebook-grid w-full border-2 border-bic-black rounded-sm p-gutter-md font-body text-body-lg text-bic-blue placeholder:text-bic-blue/50 focus:ring-0 focus:border-bic-red"></textarea>
+      </label>
+
+      <!-- Submit -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-lg pt-gutter-sm">
+        <span id="form-status" data-design-text-token="label-md" class="font-label text-label-md text-bic-green hidden">✓ Richiesta annotata! Ti rispondo entro 24 ore.</span>
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="hand-btn ml-auto inline-flex items-center justify-center gap-gutter-sm bg-highlighter-yellow text-bic-black border-2 border-bic-black px-gutter-md md:px-gutter-xl py-gutter-md font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">
+          <span data-design-text-token="label-lg">Invia richiesta</span>
+        </button>
+      </div>
+
+    </form>
+
+  </main>
+
+  <!-- Common Footer -->
+  <footer class="mt-section bg-paper">
+    <svg class="w-full h-5 text-bic-black" viewBox="0 0 1200 20" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path d="M0 6 Q 60 2, 120 7 T 240 5 T 360 7 T 480 5 T 600 7 T 720 5 T 840 7 T 960 5 T 1080 7 T 1200 6" stroke="currentColor" stroke-width="2"></path>
+      <path d="M0 14 Q 80 18, 160 13 T 320 15 T 480 13 T 640 15 T 800 13 T 960 15 T 1120 13 T 1200 14" stroke="#1D4ED8" stroke-width="1.5"></path>
+    </svg>
+    <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-xl grid grid-cols-12 gap-gutter-lg items-start">
+      <div class="col-span-4 flex flex-col gap-gutter-sm">
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-bic-black">bickpenna</span>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-bic-blue">
+          Sviluppatore web freelance. Siti veloci, accessibili e disegnati con la cura di un blocco appunti.
+        </p>
+      </div>
+      <div class="col-span-4 flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-bic-red">// PAGINE</span>
+        <div class="flex flex-wrap gap-x-gutter-lg gap-y-gutter-xs">
+          <a href="../home-desktop/HomeDesktop.html" class="font-label text-label-md text-bic-blue hover:text-bic-black">Home</a>
+          <a href="../progetti-desktop/ProgettiDesktop.html" class="font-label text-label-md text-bic-blue hover:text-bic-black">Progetti</a>
+          <a href="../chi-sono-cv-desktop/ChiSonoCvDesktop.html" class="font-label text-label-md text-bic-blue hover:text-bic-black">Chi sono &amp; CV</a>
+          <a href="../richiedi-sito-desktop/RichiediSitoDesktop.html" class="font-label text-label-md text-bic-blue hover:text-bic-black">Richiedi un sito</a>
+        </div>
+      </div>
+      <div class="col-span-4 flex flex-col gap-gutter-xs items-end text-right">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-bic-green">✓ CONTATTI DIRETTI</span>
+        <a href="mailto:ciao@bickpenna.it" class="font-label text-label-lg text-bic-blue underline decoration-bic-red decoration-wavy underline-offset-4">ciao@bickpenna.it</a>
+        <div class="flex items-center gap-gutter-md pt-gutter-xs">
+          <a href="#" class="font-label text-label-md text-bic-black hover:text-bic-blue">GitHub</a>
+          <a href="#" class="font-label text-label-md text-bic-black hover:text-bic-blue">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('quote-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      document.getElementById('form-status').classList.remove('hidden');
+    });
+  </script>
+
+
+</body></html>

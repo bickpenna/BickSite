@@ -1,0 +1,23 @@
+---
+import { contentProvider } from '../content/provider';
+
+const home = await contentProvider.getHome();
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{home.title}</title>
+    <meta name="description" content={home.description} />
+    <link rel="canonical" href={canonical} />
+  </head>
+  <body>
+    <main>
+      <h1>{home.title}</h1>
+      <p>{home.description}</p>
+    </main>
+  </body>
+</html>

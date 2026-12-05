@@ -13,7 +13,7 @@ test('il mapping normalizza gli spazi e conserva i testi di un carattere', () =>
 });
 
 test('un titolo o una descrizione vuoti, mancanti o di tipo errato bloccano la build', () => {
-  for (const entry of [null, {}, { title: 12 }, { title: '  ' }, { title: 'A' }, { title: 'A', description: '' }]) {
+  for (const entry of [null, undefined, [], 'invalid', 12, {}, { title: 12 }, { title: '  ' }, { title: 'A' }, { title: 'A', description: '' }]) {
     assert.throws(() => readHome(entry), TypeError);
   }
 });

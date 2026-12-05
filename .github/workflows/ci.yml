@@ -12,6 +12,8 @@ jobs:
   verify:
     name: Verifiche Astro
     runs-on: ubuntu-latest
+    env:
+      CONTENT_SOURCE: local
     steps:
       - name: Verifica la provenienza delle PR verso main
         if: github.event_name == 'pull_request' && github.base_ref == 'main' && (github.head_ref != 'develop' || github.event.pull_request.head.repo.full_name != github.repository)
@@ -42,6 +44,32 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           path: dist
+
+  studio:
+    name: Verifiche Studio Sanity
+    runs-on: ubuntu-latest
+    env:
+      SANITY_STUDIO_PROJECT_ID: bicktest
+      SANITY_STUDIO_DATASET: production
+      SANITY_CLI_TELEMETRY_DISABLED: '1'
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm run check:schema
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
 
   sonar:
     name: Quality Gate Sonar
@@ -74,7 +102,7 @@ jobs:
   deploy:
     name: Pubblica su Pages
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [verify, sonar]
+    needs: [verify, sonar, studio]
     runs-on: ubuntu-latest
     permissions:
       pages: write

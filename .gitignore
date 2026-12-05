@@ -4,6 +4,8 @@ node_modules/
 # Astro build output and cache
 dist/
 .astro/
+.sanity/
+studio/schema.json
 
 # Environment variables and local secrets
 .env

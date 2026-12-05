@@ -12,15 +12,17 @@
     "test:coverage": "node --experimental-test-coverage --test-coverage-include-all --test-coverage-include='src/**/*.{js,mjs,ts}' --test-coverage-exclude='**/*.d.ts' --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test tests/*.test.mjs && node scripts/check-coverage.mjs",
     "check": "astro check",
     "build": "astro build",
-    "check:build": "node scripts/check-build.mjs",
+    "check:build": "node --env-file-if-exists=.env scripts/check-build.mjs",
     "pretest:coverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\""
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@types/node": "24.19.4",
     "cheerio": "1.2.0",
     "typescript": "5.9.3"
   },
   "dependencies": {
+    "@sanity/client": "8.18.0",
     "astro": "7.4.14"
   }
 }

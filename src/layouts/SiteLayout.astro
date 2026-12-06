@@ -1,0 +1,25 @@
+---
+import type { HomeContent } from '../content/provider';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/global.css';
+interface Props { home: HomeContent; }
+const { home } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{home.title}</title>
+    <meta name="description" content={home.description} />
+    <link rel="canonical" href={canonical} />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <SiteHeader brand={home.displayName} navigation={home.presentation?.navigation} />
+    <main class="container" id="contenuto"><slot /></main>
+    <SiteFooter brand={home.displayName} content={home.presentation?.footer} />
+  </body>
+</html>

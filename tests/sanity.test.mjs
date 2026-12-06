@@ -33,7 +33,7 @@ test('il provider converte una homepage Sanity nello stesso contratto del conten
       return { title: ' Titolo CMS ', description: ' Descrizione CMS ', ignored: 'unused' };
     } };
   });
-  assert.deepEqual(await provider.getHome(), { title: 'Titolo CMS', description: 'Descrizione CMS' });
+  assert.deepEqual(await provider.getHome(), { displayName: 'Titolo CMS', title: 'Titolo CMS', description: 'Descrizione CMS', heroImage: null, presentation: undefined, featuredProjectSlugs: [] });
 });
 
 test('documenti assenti o invalidi bloccano la build senza ripiegare sui contenuti locali', async () => {
@@ -51,7 +51,7 @@ test('gli errori del servizio vengono propagati e un tentativo successivo può r
     return { title: 'A', description: 'B' };
   } }));
   await assert.rejects(() => provider.getHome(), /Servizio non disponibile/);
-  assert.deepEqual(await provider.getHome(), { title: 'A', description: 'B' });
+  assert.deepEqual(await provider.getHome(), { displayName: 'A', title: 'A', description: 'B', heroImage: null, presentation: undefined, featuredProjectSlugs: [] });
 });
 
 test('la sorgente è esplicita: locale per sviluppo controllato, Sanity quando configurato', () => {

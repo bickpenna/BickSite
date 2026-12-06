@@ -1,0 +1,13 @@
+---
+import type { ProjectContent } from '../content/provider';
+interface Props { project: ProjectContent; detailLabel: string; }
+const { project, detailLabel } = Astro.props;
+---
+<article class="paper-card project-card">
+  {project.role && <p class="eyebrow green">{project.role}</p>}
+  <h3>{project.title}</h3>
+  <p>{project.summary}</p>
+  {project.technologies.length > 0 && <ul class="tags" aria-label="Tecnologie">{project.technologies.map((technology) => <li>{technology}</li>)}</ul>}
+  {project.body && <details><summary>{detailLabel}</summary><p class="project-body">{project.body}</p></details>}
+  <slot />
+</article>

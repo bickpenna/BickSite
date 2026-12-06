@@ -1,0 +1,21 @@
+---
+import { contentProvider } from '../../content/provider';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import EmptyProjects from '../../components/EmptyProjects.astro';
+
+const [home, projects] = await Promise.all([contentProvider.getHome(), contentProvider.getProjects()]);
+const content = home.presentation;
+const title = content?.navigation.projects ?? home.title;
+const description = content?.projects.introduction ?? home.description;
+---
+<SiteLayout home={home} title={`${title} | ${home.displayName}`} description={description}>
+  <section class="section portfolio-section" aria-labelledby="portfolio-title">
+    <div class="section-heading">
+      {content && <p class="eyebrow red">{content.projects.eyebrow}</p>}
+      <h1 id="portfolio-title"><mark>{title}</mark></h1>
+      <p>{description}</p>
+    </div>
+    {projects.length > 0 ? <div class="project-grid">{projects.map((project) => <ProjectCard project={project} headingLevel="h2" detailLabel={content?.projects.detailLabel ?? project.title} />)}</div> : content && <EmptyProjects headingLevel="h2" title={content.projects.emptyTitle} description={content.projects.emptyDescription} />}
+  </section>
+</SiteLayout>

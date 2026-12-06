@@ -1,0 +1,8 @@
+---
+interface Props { title: string; description: string; headingLevel?: 'h2' | 'h3'; }
+const { title, description, headingLevel: Heading = 'h3' } = Astro.props;
+---
+<div class="empty-projects">
+  <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M14 12 Q32 8 50 12 L49 53 Q31 50 14 54 Z M23 23 L42 22 M23 32 L37 31 M24 41 L40 40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /><path d="M9 19 L18 18 M9 30 L18 29 M9 42 L18 41" stroke="var(--ink-red)" stroke-width="2.5" stroke-linecap="round" /></svg>
+  <div><Heading>{title}</Heading><p>{description}</p></div>
+</div>

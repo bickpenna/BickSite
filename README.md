@@ -1,6 +1,6 @@
 # BickSite
 
-Sito personale di bickpenna in Astro, con Sanity per la gestione editoriale. La homepage presenta percorso, progetti in evidenza e contatto nello stile di un taccuino a quadretti. La build legge dal provider locale o da Sanity; elenco e dettaglio progetti e pagina completa del CV restano da implementare dai prototipi in `Design/`.
+Sito personale di bickpenna in Astro, con Sanity per la gestione editoriale. La homepage presenta percorso, progetti in evidenza e contatto nello stile di un taccuino a quadretti. Il portfolio comprende elenco e dettaglio dei progetti, con la stessa scheda della homepage. La build legge dal provider locale o da Sanity; la pagina completa del CV resta da implementare dai prototipi in `Design/`.
 
 ## Avvio locale
 
@@ -20,7 +20,9 @@ In **Homepage → Nome pubblico** si sceglie il nome mostrato nell’intestazion
 
 Il profilo comprende contatti, lingue, patenti, interessi, dichiarazioni e riferimenti ai progetti del CV. Le attività possono essere professionali, tecniche, istituzionali o di volontariato. Le date conservano la precisione disponibile (`2026`, `2026-03`, `2026-03-15`); se manca la data iniziale, indicare una nota sul periodo. I riferimenti ai progetti sono facoltativi e deboli per consentire di preparare bozze collegate prima della loro pubblicazione. Le note interne di revisione non vengono lette dal provider.
 
-Il provider espone `getHome()`, `getProfile()`, `getProjects()` e `getProject(slug)`. Locale e Sanity condividono mapping e validazione: anni, mesi e date reali senza inventare precisione, periodi coerenti, percorsi univoci e ordine editoriale. Un progetto non trovato restituisce `null`; un documento obbligatorio mancante o non valido genera un errore. La scheda progetto condivisa presenta riepilogo, ruolo, tecnologie e racconto in testo semplice, espandibile se presente. Immagini del profilo e dei progetti, PDF e collegamenti esterni restano da integrare nelle pagine con le rispettive validazioni. I dati locali del profilo sono segnaposto di sviluppo e l’elenco progetti è vuoto: il CV effettivo è nella bozza Sanity e non viene copiato nei file pubblici della repository. L’anteprima locale usa questi dati controllati e non legge le bozze Sanity.
+Il provider espone `getHome()`, `getProfile()`, `getProjects()` e `getProject(slug)`. Locale e Sanity condividono mapping e validazione: anni, mesi e date reali senza inventare precisione, periodi coerenti, percorsi univoci e ordine editoriale. Un progetto non trovato restituisce `null`; un documento obbligatorio mancante o non valido genera un errore. La scheda progetto condivisa presenta riepilogo, ruolo, tecnologie e collegamento al dettaglio. Immagini del profilo e dei progetti, PDF e collegamenti esterni restano da integrare nelle pagine con le rispettive validazioni. I dati locali del profilo sono segnaposto di sviluppo e l’elenco progetti è vuoto: il CV effettivo è nella bozza Sanity e non viene copiato nei file pubblici della repository. L’anteprima locale usa questi dati controllati e non legge le bozze Sanity.
+
+`/BickSite/progetti/` mostra tutti i progetti nell’ordine editoriale del provider. `/BickSite/progetti/[slug]/` viene generato per ciascun progetto disponibile e mostra riepilogo, ruolo, tecnologie e racconto in testo semplice, mantenendo le interruzioni di riga e l’escaping HTML. Senza progetti l’elenco riusa lo stato vuoto della homepage e non genera dettagli; i percorsi sconosciuti non esistono nell’output statico. Titolo e descrizione SEO del dettaglio provengono dal progetto. Titolo dell’elenco, introduzione, etichette e stato vuoto riusano i testi del documento home; non richiedono un nuovo schema Sanity. La navigazione torna alle sezioni Chi sono e contatto della homepage. Gli esempi in `tests/fixtures/` servono alle prove e restano fuori dal contenuto del sito.
 
 ## Struttura
 
@@ -40,11 +42,11 @@ Il provider espone `getHome()`, `getProfile()`, `getProjects()` e `getProject(sl
 | Comando | Scopo |
 | --- | --- |
 | `npm ci --dry-run` | Verifica la coerenza del lockfile dopo modifiche alle dipendenze |
-| `npm test` | Verifica provider locale/Sanity, homepage, CV, date, percorsi, immagini e configurazione; rende i template Astro con dati controllati per nome pubblico, progetti, immagini, contatti assenti, escaping ed errori/recupero |
+| `npm test` | Verifica provider locale/Sanity, homepage, CV, date, percorsi, immagini e configurazione; rende homepage, elenco e dettaglio con dati controllati per schede condivise, percorsi generabili, metadati, stato vuoto, campi assenti, escaping ed errori/recupero |
 | `npm run test:coverage` | Genera LCOV con V8 e applica soglie del 95% sulle righe, 90% sui rami e 100% sulle funzioni |
 | `npm run check` | Controlla tipi e componenti Astro |
 | `npm run build` | Genera il sito statico in `dist/` |
-| `npm run check:build` | Verifica lingua, canonical, titolo principale, presentazione e metadati, destinazioni delle ancore e assenza di font/script remoti; in modalità locale confronta anche titoli, stato vuoto ed email attesi. Legge `.env` se presente |
+| `npm run check:build` | Ispeziona tutte le pagine HTML generate: lingua, canonical, titolo principale e metadati, link e ancore interni, assenza di font/script remoti; in modalità locale confronta anche testi, stato vuoto ed email attesi. Legge `.env` se presente |
 | `npm --prefix studio ci --dry-run --ignore-scripts` | Verifica il lockfile dello Studio dopo modifiche alle dipendenze |
 | `npm --prefix studio run check` | Controlla tipi, configurazione e schemi dello Studio |
 | `npm --prefix studio run check:schema` | Compila ed estrae lo schema Sanity in `studio/schema.json`, escluso da Git |

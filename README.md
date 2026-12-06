@@ -1,6 +1,6 @@
 # BickSite
 
-Sito personale di bickpenna in Astro, con Sanity per la gestione editoriale. La base genera una homepage statica dal provider locale o da Sanity durante la build. Lo Studio separato definisce homepage, profilo/CV e progetti; le relative pagine restano da implementare a partire dai prototipi in `Design/`.
+Sito personale di bickpenna in Astro, con Sanity per la gestione editoriale. La homepage presenta percorso, progetti in evidenza e contatto nello stile di un taccuino a quadretti. La build legge dal provider locale o da Sanity; elenco e dettaglio progetti e pagina completa del CV restano da implementare dai prototipi in `Design/`.
 
 ## Avvio locale
 
@@ -12,11 +12,15 @@ Il progetto dedicato è **BickSite**, Project ID `6u44a4wq`, dataset pubblico `p
 
 Per lo Studio, eseguire `npm --prefix studio ci --ignore-scripts`, copiare `studio/.env.example` in `studio/.env` e impostare `SANITY_STUDIO_PROJECT_ID` e `SANITY_STUDIO_DATASET` sullo stesso progetto. Avviare con `npm --prefix studio run dev`, accedere a Sanity con un utente autorizzato e configurare l’origine locale indicata dal comando fra le origini CORS del progetto. Le variabili `SANITY_STUDIO_` sono pubbliche: non inserirvi token.
 
-Il pannello contiene **Homepage**, **Profilo e CV** e **Progetti**. La homepage ha ID fisso `home`; compilare e pubblicare titolo e descrizione prima della prima build con Sanity. Esperienze, formazione e competenze sono elenchi ordinabili nel profilo. Il PDF del CV è un caricamento separato da mantenere aggiornato.
+Il pannello contiene **Homepage**, **Profilo e CV** e **Progetti**. La homepage ha ID fisso `home`: **Contenuti della homepage** raccoglie titolo iniziale, appunti, etichette di navigazione e pulsanti, testi delle sezioni e fondo pagina. L’email pubblica si modifica nel profilo; lo sviluppo locale usa `hello@example.com`. **Progetti in evidenza** seleziona e ordina i riferimenti ai progetti: quelli ancora in bozza o non disponibili vengono omessi; senza selezione compare il messaggio modificabile nel CMS. Compilare e pubblicare deliberatamente homepage e profilo prima della prima build completa con Sanity. I documenti home precedenti, senza presentazione, mantengono la versione essenziale con titolo e descrizione; una presentazione incompleta genera un errore invece di usare testi locali. Esperienze, formazione e competenze sono elenchi ordinabili nel profilo. Il PDF del CV è un caricamento separato da mantenere aggiornato.
+
+In **Homepage → Nome pubblico** si sceglie il nome mostrato nell’intestazione, nel fondo pagina e nell’illustrazione. Tutti i testi della homepage, inclusi metadati, sezioni, appunti ed etichette, possono usare `{nome}`: per esempio, `Piacere, {nome}.` segue il nome scelto senza riscrivere la frase. Il **Titolo della pagina (SEO)** è indipendente e può contenere `{nome}` oppure un testo libero. Le frasi scritte senza segnaposto restano letterali. Il nome del profilo/CV si gestisce nella relativa scheda. I documenti precedenti senza Nome pubblico usano il titolo della pagina; se il titolo contiene `{nome}`, il nome va compilato. La normale anteprima locale usa ancora i dati controllati inclusi: le modifiche a Sanity entrano nella generazione con `CONTENT_SOURCE=sanity` e documenti pubblicati, mentre l’anteprima delle bozze è ancora da configurare.
+
+**Homepage → Immagine iniziale** permette di caricare o scegliere l’immagine accanto alla presentazione. Il testo alternativo è obbligatorio per l’immagine scelta e può contenere `{nome}`. Senza selezione non appare alcuna immagine: la penna SVG predefinita è rimossa. Il componente condiviso conserva le proporzioni, espone dimensioni e sorgenti responsive e carica subito l’immagine iniziale; le immagini future possono usare il caricamento differito. Il provider accetta solo URL HTTPS del CDN immagini Sanity senza credenziali e con dimensioni valide; i dati locali non selezionano alcuna immagine.
 
 Il profilo comprende contatti, lingue, patenti, interessi, dichiarazioni e riferimenti ai progetti del CV. Le attività possono essere professionali, tecniche, istituzionali o di volontariato. Le date conservano la precisione disponibile (`2026`, `2026-03`, `2026-03-15`); se manca la data iniziale, indicare una nota sul periodo. I riferimenti ai progetti sono facoltativi e deboli per consentire di preparare bozze collegate prima della loro pubblicazione. Le note interne di revisione non vengono lette dal provider.
 
-Il provider espone `getHome()`, `getProfile()`, `getProjects()` e `getProject(slug)`. Locale e Sanity condividono mapping e validazione: anni, mesi e date reali senza inventare precisione, periodi coerenti, percorsi univoci e ordine editoriale. Un progetto non trovato restituisce `null`; un documento obbligatorio mancante o non valido genera un errore. Il caso studio è restituito come testo semplice. Immagini, PDF, collegamenti esterni e selezione dei progetti in evidenza restano da integrare nelle pagine con le rispettive validazioni. Il sito servito contiene per ora soltanto la homepage tecnica. I dati locali del profilo sono segnaposto di sviluppo e l’elenco progetti è vuoto: il CV effettivo è nella bozza Sanity e non viene copiato nei file pubblici della repository.
+Il provider espone `getHome()`, `getProfile()`, `getProjects()` e `getProject(slug)`. Locale e Sanity condividono mapping e validazione: anni, mesi e date reali senza inventare precisione, periodi coerenti, percorsi univoci e ordine editoriale. Un progetto non trovato restituisce `null`; un documento obbligatorio mancante o non valido genera un errore. La scheda progetto condivisa presenta riepilogo, ruolo, tecnologie e racconto in testo semplice, espandibile se presente. Immagini del profilo e dei progetti, PDF e collegamenti esterni restano da integrare nelle pagine con le rispettive validazioni. I dati locali del profilo sono segnaposto di sviluppo e l’elenco progetti è vuoto: il CV effettivo è nella bozza Sanity e non viene copiato nei file pubblici della repository. L’anteprima locale usa questi dati controllati e non legge le bozze Sanity.
 
 ## Struttura
 
@@ -24,6 +28,8 @@ Il provider espone `getHome()`, `getProfile()`, `getProjects()` e `getProject(sl
 | --- | --- |
 | `Design/` | Sistema visivo e cinque prototipi di riferimento |
 | `src/pages/` | Route statiche Astro |
+| `src/layouts/`, `src/components/`, `src/styles/` | Documento, navigazione, fondo pagina, scheda progetto e variabili del sistema visivo condivisi |
+| `src/assets/fonts/`, `public/fonts/` | Font serviti localmente e licenze Apache/OFL |
 | `src/content/` | Provider locale/Sanity, query, mapping e validazione di homepage, CV e progetti |
 | `studio/` | Pannello editoriale Sanity, schemi e dipendenze con lockfile separato |
 | `tests/`, `scripts/` | Test del provider, verifica del report LCOV e dell’HTML prodotto |
@@ -34,11 +40,11 @@ Il provider espone `getHome()`, `getProfile()`, `getProjects()` e `getProject(sl
 | Comando | Scopo |
 | --- | --- |
 | `npm ci --dry-run` | Verifica la coerenza del lockfile dopo modifiche alle dipendenze |
-| `npm test` | Verifica provider locale/Sanity, CV, date, percorsi e ordinamento progetti, configurazione ed errori con risposte controllate |
+| `npm test` | Verifica provider locale/Sanity, homepage, CV, date, percorsi, immagini e configurazione; rende i template Astro con dati controllati per nome pubblico, progetti, immagini, contatti assenti, escaping ed errori/recupero |
 | `npm run test:coverage` | Genera LCOV con V8 e applica soglie del 95% sulle righe, 90% sui rami e 100% sulle funzioni |
 | `npm run check` | Controlla tipi e componenti Astro |
 | `npm run build` | Genera il sito statico in `dist/` |
-| `npm run check:build` | Verifica lingua, canonical e coerenza fra contenuto e metadati; in modalità locale confronta anche i dati attesi. Legge `.env` se presente |
+| `npm run check:build` | Verifica lingua, canonical, titolo principale, presentazione e metadati, destinazioni delle ancore e assenza di font/script remoti; in modalità locale confronta anche titoli, stato vuoto ed email attesi. Legge `.env` se presente |
 | `npm --prefix studio ci --dry-run --ignore-scripts` | Verifica il lockfile dello Studio dopo modifiche alle dipendenze |
 | `npm --prefix studio run check` | Controlla tipi, configurazione e schemi dello Studio |
 | `npm --prefix studio run check:schema` | Compila ed estrae lo schema Sanity in `studio/schema.json`, escluso da Git |
@@ -60,3 +66,5 @@ Aprire i branch di lavoro da `develop` e indirizzare le PR a `develop`. Per un r
 Il workflow `Verifica e pubblicazione` testa la revisione della PR e ripete i controlli sui push a `develop` e `main`. Su `main` pubblica l’artefatto già verificato dopo l’esito positivo dei job frontend, Studio e Sonar. Verificare il job **Pubblica su Pages** in Actions e il relativo deployment nell’ambiente `github-pages`. L’indirizzo previsto è [bickpenna.github.io/BickSite](https://bickpenna.github.io/BickSite/).
 
 Il progetto Sanity e il collegamento dello Studio locale sono configurati; l’hosting dello Studio, l’anteprima delle bozze nel sito e il trigger di aggiornamento di Pages restano da configurare. La CI usa ancora il contenuto locale: pubblicare un documento in Sanity non modifica automaticamente il sito su Pages. Le modifiche editoriali risiedono in Sanity e non generano commit Git; scegliere il passaggio da pubblicazione editoriale a build e deploy prima di abilitarlo. I segreti restano nelle variabili server e nei secret Actions, mai nell’artefatto statico.
+
+Permanent Marker, Truculenta e Spline Sans Mono sono distribuiti con le licenze incluse in `public/fonts/`. Il sito serve i font dal proprio dominio, senza chiamate a Google Fonts dal browser.

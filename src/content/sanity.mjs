@@ -1,8 +1,8 @@
 import { createClient } from '@sanity/client';
-import { readHome } from './local.mjs';
+import { readHome } from './home.mjs';
 import { readProfile, readProject, readProjects, readProjectSlug } from './portfolio.mjs';
 
-export const homeQuery = '*[_type == "home" && _id == "home"][0]{title, description}';
+export const homeQuery = '*[_type == "home" && _id == "home"][0]{displayName, title, description, heroImage{alt, asset->{url, metadata{dimensions{width, height}}}}, presentation{eyebrow, headline, highlight, annotation, primaryLabel, secondaryLabel, navigation{projects, about, contact}, visualNotes, projects{eyebrow, title, introduction, emptyTitle, emptyDescription, detailLabel}, about{eyebrow, title, description}, approach[]{title, description}, contact{eyebrow, title, description, buttonLabel}, footer{description, backToTop}}, "featuredProjectSlugs": featuredProjects[]->slug.current}';
 export const profileQuery = '*[_type == "profile" && _id == "profile"][0]{name, headline, biography, location, contactEmail, contactPhone, experiences[]{role, organization, category, startDate, endDate, periodLabel, description}, education[]{qualification, institution, startDate, endDate, periodLabel, description}, skills, languages, drivingLicenses, interests, declarations, "projectSlugs": projects[]->slug.current}';
 const projectFields = '{title, "slug": slug.current, summary, role, technologies, "body": pt::text(caseStudy), order}';
 export const projectsQuery = `*[_type == "project"]${projectFields}`;

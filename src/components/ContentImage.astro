@@ -1,0 +1,7 @@
+---
+import type { ImageContent } from '../content/provider';
+interface Props { image: ImageContent; sizes: string; eager?: boolean; }
+const { image, sizes, eager = false } = Astro.props;
+---
+<img src={image.src} srcset={image.srcSet} sizes={sizes} width={image.width} height={image.height} alt={image.alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />
+<style>img { display: block; width: 100%; height: auto; max-height: 22rem; object-fit: contain; }</style>

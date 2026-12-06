@@ -127,7 +127,7 @@ test('l’elenco progetti gestisce vuoti, ordinamento e percorsi duplicati', () 
 
 test('il provider locale espone CV, progetti e dettaglio con lo stesso contratto del CMS', async () => {
   const provider = createLocalProvider({ home: { title: 'A', description: 'B' }, profile, projects: [project] });
-  assert.deepEqual(await provider.getHome(), { title: 'A', description: 'B' });
+  assert.deepEqual(await provider.getHome(), { displayName: 'A', title: 'A', description: 'B', heroImage: null, presentation: undefined, featuredProjectSlugs: [] });
   assert.deepEqual(await provider.getProfile(), readProfile(profile));
   assert.deepEqual(await provider.getProjects(), [projectResult]);
   assert.deepEqual(await provider.getProject('progetto-1'), projectResult);

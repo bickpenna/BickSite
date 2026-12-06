@@ -1,13 +1,13 @@
 import { selectContentProvider } from './select.mjs';
 import type { readProfile, readProject } from './portfolio.mjs';
+import type { readHome } from './home.mjs';
+import type { readImage } from './image.mjs';
 
 export type ProfileContent = ReturnType<typeof readProfile>;
 export type ProjectContent = NonNullable<ReturnType<typeof readProject>>;
+export type ImageContent = NonNullable<ReturnType<typeof readImage>>;
 
-export interface HomeContent {
-  title: string;
-  description: string;
-}
+export type HomeContent = ReturnType<typeof readHome>;
 
 export interface ContentProvider {
   getHome(): Promise<HomeContent>;

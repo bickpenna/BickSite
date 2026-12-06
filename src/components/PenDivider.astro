@@ -1,0 +1,8 @@
+---
+interface Props { double?: boolean; }
+const { double = false } = Astro.props;
+---
+<svg class:list={['pen-divider', { double }]} viewBox="0 0 1200 20" preserveAspectRatio="none" fill="none" aria-hidden="true">
+  <path d="M0 6 Q40 1 80 6 T160 6 T240 6 T320 6 T400 6 T480 6 T560 6 T640 6 T720 6 T800 6 T880 6 T960 6 T1040 6 T1120 6 T1200 6" stroke="currentColor" stroke-width="2" />
+  {double && <path d="M0 14 Q80 19 160 14 T320 14 T480 14 T640 14 T800 14 T960 14 T1120 14 T1200 14" stroke="var(--ink-blue)" stroke-width="1.5" />}
+</svg>

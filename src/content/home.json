@@ -1,4 +1,45 @@
 {
-  "title": "bickpenna",
-  "description": "Curriculum e progetti di sviluppo web di bickpenna."
+  "displayName": "bickpenna",
+  "heroImage": null,
+  "title": "{nome}",
+  "description": "Sono {nome}. Qui raccolgo il mio percorso e i progetti di sviluppo web a cui lavoro: dalle prime idee alle cose che prendono forma nel browser.",
+  "featuredProjectSlugs": [],
+  "presentation": {
+    "eyebrow": "Il taccuino di {nome}",
+    "headline": "Il mio percorso,",
+    "highlight": "un progetto alla volta.",
+    "annotation": "Idee, appunti e un po’ di codice.",
+    "primaryLabel": "Guarda i progetti",
+    "secondaryLabel": "Qualcosa su di me",
+    "navigation": { "projects": "Progetti", "about": "Chi sono", "contact": "Scrivimi" },
+    "visualNotes": ["Un’idea da esplorare", "Codice da scrivere", "Qualcosa da condividere"],
+    "projects": {
+      "eyebrow": "DAL TAVOLO DA LAVORO",
+      "title": "Progetti in evidenza",
+      "introduction": "Uno spazio per raccontare cosa ho realizzato, le scelte fatte e quello che ho imparato lungo il percorso.",
+      "emptyTitle": "Sto riordinando gli appunti.",
+      "emptyDescription": "I primi progetti saranno qui, con il loro percorso dall’idea al risultato.",
+      "detailLabel": "Leggi gli appunti del progetto"
+    },
+    "about": {
+      "eyebrow": "A MARGINE DEL CODICE",
+      "title": "Piacere, {nome}.",
+      "description": "Questo sito è il mio taccuino digitale: un posto in cui presentarmi e dare spazio ai progetti. Il filo che tiene insieme queste pagine è il percorso, con le idee di partenza, le scelte e le cose imparate facendo."
+    },
+    "approach": [
+      { "title": "Il percorso", "description": "Le esperienze e la formazione che danno contesto a quello che faccio." },
+      { "title": "I progetti", "description": "Dal problema iniziale alle scelte di sviluppo, fino al risultato." },
+      { "title": "Gli appunti", "description": "Quello che resta da ogni progetto e diventa un punto di partenza per il prossimo." }
+    ],
+    "contact": {
+      "eyebrow": "CONTINUIAMO LA CONVERSAZIONE",
+      "title": "Due righe, anche senza codice.",
+      "description": "Per parlare di un progetto, scambiare un’idea o semplicemente presentarti.",
+      "buttonLabel": "Scrivimi"
+    },
+    "footer": {
+      "description": "Il mio percorso e i miei progetti, raccolti in un taccuino digitale.",
+      "backToTop": "Torna all’inizio"
+    }
+  }
 }

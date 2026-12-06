@@ -1,19 +1,11 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { home } from './home';
 
 const cvDatePattern = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/;
 
 const accessibleImage = defineType({
   name: 'accessibleImage', title: 'Immagine', type: 'image', options: { hotspot: true },
   fields: [defineField({ name: 'alt', title: 'Testo alternativo', type: 'string', validation: (rule) => rule.required() })],
-});
-
-const home = defineType({
-  name: 'home', title: 'Homepage', type: 'document',
-  fields: [
-    defineField({ name: 'title', title: 'Titolo', type: 'string', validation: (rule) => rule.required().min(1) }),
-    defineField({ name: 'description', title: 'Descrizione', type: 'text', rows: 3, validation: (rule) => rule.required().min(1) }),
-    defineField({ name: 'featuredProjects', title: 'Progetti in evidenza', type: 'array', of: [defineArrayMember({ type: 'reference', to: [{ type: 'project' }] })], validation: (rule) => rule.unique() }),
-  ],
 });
 
 const experience = defineType({

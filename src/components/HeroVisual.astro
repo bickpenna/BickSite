@@ -1,0 +1,12 @@
+---
+import type { HomeContent } from '../content/provider';
+import ContentImage from './ContentImage.astro';
+interface Props { brand: string; notes: string[]; image: HomeContent['heroImage']; }
+const { brand, notes, image } = Astro.props;
+---
+<div class="notebook-visual">
+  <span class="paper-tape" aria-hidden="true"></span>
+  <div class="sketch-code" aria-hidden="true">&lt;{brand} /&gt;</div>
+  {image && <div class="hero-image"><ContentImage image={image} sizes="(max-width: 48rem) 80vw, 24rem" eager /></div>}
+  {notes.length > 0 && <ul class="sketch-notes">{notes.map((note) => <li><span aria-hidden="true">✓</span>{note}</li>)}</ul>}
+</div>

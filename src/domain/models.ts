@@ -19,7 +19,7 @@ export interface Profile {
   shortBio: string;
   fullBio: string[];
   location: { city: string; region?: string; country?: string };
-  contacts: { email: Contact; phone?: Contact };
+  contacts: { email?: Contact; phone?: Contact };
   socials: Social[];
 }
 

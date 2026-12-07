@@ -1,0 +1,32 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { portfolioCopy } from '../config/portfolio';
+import '../styles/global.css';
+import '../styles/portfolio.css';
+interface Props { title: string; description: string; demo?: boolean; draftPreview?: boolean; }
+const { title, description, demo = false, draftPreview = false } = Astro.props;
+const previewNotice = demo ? portfolioCopy.demo : draftPreview ? portfolioCopy.draftPreview : undefined;
+const base = import.meta.env.BASE_URL;
+const links = [
+  { label: portfolioCopy.navigation.home, href: base },
+  { label: portfolioCopy.navigation.projects, href: `${base}progetti/` },
+  { label: portfolioCopy.navigation.resume, href: `${base}cv/` },
+];
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | {portfolioCopy.brand}</title><meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {previewNotice && <meta name="robots" content="noindex, nofollow" />}
+  </head>
+  <body class="portfolio-shell">
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <SiteHeader brand={portfolioCopy.brand} links={links} />
+    {previewNotice && <aside class="demo-notice"><div class="container">{previewNotice}</div></aside>}
+    <main class="container" id="contenuto" tabindex="-1"><slot /></main>
+    <SiteFooter brand={portfolioCopy.brand} content={portfolioCopy.footer} />
+  </body>
+</html>

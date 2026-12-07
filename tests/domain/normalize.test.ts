@@ -23,8 +23,15 @@ test('minimal profile supplies empty collections and omits optional fields', () 
 test('contacts and profile required fields reject malformed input', () => {
   assert.deepEqual(normalizeContact({ value: ' phone ' }), { value: 'phone', isPublic: false });
   for (const value of ['a@example', 'a@@example.test', 'a@.test', 'a@b..test', 'a@b.test\nx']) assert.throws(() => normalizeContact({ value }, true), /email/);
-  for (const value of [null, [], {}, { ...minimalProfile, firstName: '' }, { ...minimalProfile, location: null }, { ...minimalProfile, contacts: {} }, { ...minimalProfile, socials: [null] }]) assert.throws(() => normalizeProfile(value), TypeError);
+  for (const value of [null, [], {}, { ...minimalProfile, firstName: '' }, { ...minimalProfile, location: null }, { ...minimalProfile, contacts: [] }, { ...minimalProfile, socials: [null] }]) assert.throws(() => normalizeProfile(value), TypeError);
   assert.throws(() => normalizeProfile(profile), /social.url/);
+});
+
+test('a profile can omit all personal contacts without introducing placeholder values', () => {
+  for (const contacts of [undefined, null, {}, { email: null, phone: null }]) {
+    assert.deepEqual(normalizeProfile({ ...minimalProfile, contacts }).contacts, {});
+  }
+  assert.throws(() => normalizeProfile({ ...minimalProfile, contacts: { email: { value: 'invalid' } } }), /email/);
 });
 
 test('resume normalizes all sections and keeps editorial array order', () => {

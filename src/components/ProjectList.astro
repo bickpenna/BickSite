@@ -1,0 +1,12 @@
+---
+import type { Project } from '../domain/models';
+import ProjectCard from './ProjectCard.astro';
+import EmptyProjects from './EmptyProjects.astro';
+import { portfolioCopy } from '../config/portfolio';
+import { toProjectCard } from '../presentation/portfolio';
+interface Props { projects: Project[]; }
+const { projects } = Astro.props;
+const copy = portfolioCopy.projects;
+const tones = ['blue', 'green', 'red'] as const;
+---
+{projects.length > 0 ? <div class="project-grid archive-grid">{projects.map((project, index) => <ProjectCard project={toProjectCard(project)} detailLabel={copy.detail} headingLevel="h2" variant="archive" tone={tones[index % tones.length]} />)}</div> : <EmptyProjects title={copy.emptyTitle} description={copy.emptyDescription} headingLevel="h2" />}

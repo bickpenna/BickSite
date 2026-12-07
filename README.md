@@ -72,7 +72,7 @@ La homepage è approvata. I test verificano bio breve, selezione featured e ordi
 
 Usare Node 24, i lockfile e `npm ci --ignore-scripts` in entrambi i pacchetti. Per Sonar locale occorrono SonarScanner CLI e le variabili `SONAR_TOKEN`, `SONAR_HOST_URL`, `SONAR_ORGANIZATION`, `SONAR_PROJECT_KEY`. In CI le chiavi sono variabili GitHub e il token è un secret. L’analisi da CI deve supportare le PR sui due branch.
 
-La CI frontend usa `PORTFOLIO_SOURCE=local`; le prove Sanity iniettano un client simulato senza rete o account. Studio usa `SANITY_STUDIO_PROJECT_ID=bicktest`, `SANITY_STUDIO_DATASET=production`, senza scritture remote. V8 riguarda i moduli eseguibili JS/MJS/TS di `src`; Astro/CSS richiedono rendering e browser, gli schemi Studio tipi/estrazione/build. La configurazione Vite Studio indica il suo `tsconfig.json` e mantiene separato il pacchetto.
+I test della CI frontend usano `PORTFOLIO_SOURCE=local` e iniettano un client simulato senza rete o account. Build e controllo HTML usano invece `PORTFOLIO_SOURCE=sanity` con le variabili Actions `SANITY_PROJECT_ID`, `SANITY_DATASET` e `PORTFOLIO_LINK_HOSTS`, per generare e verificare i contenuti pubblicati reali. Il dataset pubblico non richiede token di lettura in CI. Studio usa `SANITY_STUDIO_PROJECT_ID=bicktest`, `SANITY_STUDIO_DATASET=production`, senza scritture remote. V8 riguarda i moduli eseguibili JS/MJS/TS di `src`; Astro/CSS richiedono rendering e browser, gli schemi Studio tipi/estrazione/build. La configurazione Vite Studio indica il suo `tsconfig.json` e mantiene separato il pacchetto.
 
 Lo Studio fissa override mirati per `js-yaml`, `smol-toml`, `tar`, `ws` e `minimatch` nelle dipendenze CLI. Le major imposte a `tar` e `minimatch` richiedono di rivalutare compatibilità e audit quando Sanity aggiorna i relativi vincoli.
 
@@ -82,6 +82,6 @@ Aprire branch da `develop` aggiornato e PR verso `develop`, integrate con squash
 
 Il workflow `Verifica e pubblicazione` verifica PR e push a `develop`/`main`. Solo su `main` distribuisce l’artefatto verificato dopo i job frontend, Studio e Sonar. Verificare **Pubblica su Pages** in Actions e il deployment `github-pages`; URL previsto [bickpenna.github.io/BickSite](https://bickpenna.github.io/BickSite/).
 
-Contenuti Sanity e codice hanno cicli distinti: salvare una bozza non pubblica, pubblicare un documento non avvia automaticamente Pages. La CI usa dati locali vuoti; hosting Studio, anteprima remota, contenuti pubblicati e trigger editoriale restano da configurare prima di un rilascio con dati CMS. I segreti non entrano nell’artefatto statico.
+Contenuti Sanity e codice hanno cicli distinti: salvare una bozza non pubblica, pubblicare un documento non avvia automaticamente Pages. La build in CI legge i documenti pubblicati del dataset configurato; i push su `main` distribuiscono l’output su Pages. Per aggiornamenti solo editoriali, pubblicare nello Studio e avviare manualmente il workflow su `main`. Hosting Studio, anteprima remota e trigger automatico dal CMS restano separati. I segreti non entrano nell’artefatto statico.
 
 Permanent Marker, Truculenta e Spline Sans Mono sono serviti localmente, con licenze incluse in `public/fonts/`.

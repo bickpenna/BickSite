@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import { home } from './home';
+import { portfolioSchemas } from '../sanity/schemas';
 
 const cvDatePattern = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/;
 
@@ -77,4 +78,4 @@ const project = defineType({
   orderings: [{ title: 'Ordine editoriale', name: 'editorialOrder', by: [{ field: 'order', direction: 'asc' }, { field: 'title', direction: 'asc' }] }],
 });
 
-export const schemaTypes = [accessibleImage, experience, education, home, profile, project];
+export const schemaTypes = [accessibleImage, experience, education, home, profile, project, ...portfolioSchemas];

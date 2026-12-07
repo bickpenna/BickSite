@@ -1,0 +1,104 @@
+/** Framework- and CMS-independent portfolio data. Dates keep their source precision. */
+export interface Contact {
+  value: string;
+  isPublic: boolean;
+}
+
+export interface Social {
+  platform: string;
+  handle?: string;
+  url: string;
+  featured?: boolean;
+}
+
+export interface Profile {
+  firstName: string;
+  lastName: string;
+  nickname: string;
+  headline: string;
+  shortBio: string;
+  fullBio: string[];
+  location: { city: string; region?: string; country?: string };
+  contacts: { email: Contact; phone?: Contact };
+  socials: Social[];
+}
+
+export interface Period {
+  /** YYYY or YYYY-MM, never completed with an invented month or day. */
+  startDate?: string;
+  endDate?: string;
+  isCurrent: boolean;
+}
+
+export interface Experience extends Period {
+  role: string;
+  organization: string;
+  employmentType?: string;
+  location?: string;
+  periodLabel?: string;
+  summary?: string;
+  highlights: string[];
+}
+
+export interface Education extends Period {
+  institution: string;
+  department?: string;
+  degree: string;
+  fieldOfStudy: string;
+  notes?: string;
+}
+
+export interface SkillGroup {
+  category: string;
+  items: { name: string; level?: string; featured?: boolean }[];
+}
+
+export interface Language {
+  language: string;
+  fluency: string;
+}
+
+export interface License {
+  title: string;
+  issuer?: string;
+  year?: string;
+  notes?: string;
+}
+
+export interface Resume {
+  work: Experience[];
+  volunteer: Experience[];
+  education: Education[];
+  skillGroups: SkillGroup[];
+  languages: Language[];
+  licenses: License[];
+}
+
+export interface PortfolioImage {
+  url: string;
+  alt: string;
+  caption?: string;
+}
+
+export interface Project {
+  /** Stable business identifier, independent of CMS document identifiers and slug. */
+  id: string;
+  title: string;
+  slug: string;
+  summary: string;
+  description?: string[];
+  role?: string;
+  year?: string;
+  featured: boolean;
+  tags: string[];
+  stack: string[];
+  links: { liveUrl?: string; repoUrl?: string; demoUrl?: string };
+  redesignComparison?: { beforeImage?: PortfolioImage; afterImage?: PortfolioImage };
+  gallery: PortfolioImage[];
+}
+
+export interface PortfolioData {
+  profile?: Profile | null;
+  resume?: Resume | null;
+  projects?: Project[];
+}

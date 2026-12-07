@@ -34,6 +34,15 @@ test('a profile can omit all personal contacts without introducing placeholder v
   assert.throws(() => normalizeProfile({ ...minimalProfile, contacts: { email: { value: 'invalid' } } }), /email/);
 });
 
+test('profile images are optional, normalized and validated independently from CMS data', () => {
+  const expected = normalizeProfile(minimalProfile);
+  for (const absent of [null, undefined]) assert.deepEqual(normalizeProfile({...minimalProfile, image: absent}), expected);
+  assert.deepEqual(normalizeProfile({...minimalProfile, image: {...image, _type: 'image', asset: {_ref:'internal'}}}, policy).image, {url:image.url,alt:'Screenshot',caption:'Caption'});
+  for (const invalid of [{url:image.url,alt:''},{url:'http://cdn.sanity.io/image.png',alt:'Alt'},{url:'https://unlisted.test/image.png',alt:'Alt'},{}]) {
+    assert.throws(()=>normalizeProfile({...minimalProfile,image:invalid},policy), TypeError);
+  }
+});
+
 test('resume normalizes all sections and keeps editorial array order', () => {
   const result = normalizeResume(resume);
   assert.deepEqual(result, {

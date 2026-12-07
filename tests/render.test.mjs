@@ -5,11 +5,6 @@ import astro from '@astrojs/vite-plugin-astro';
 import { experimental_AstroContainer } from 'astro/container';
 import { load } from 'cheerio';
 import config from '../astro.config.mjs';
-import home from '../src/content/home.json' with { type: 'json' };
-import { readHome } from '../src/content/home.mjs';
-import { readProfile, readProjects } from '../src/content/portfolio.mjs';
-import { readImage } from '../src/content/image.mjs';
-import { projectsFixture } from './fixtures/projects.mjs';
 import { portfolioDemo } from '../src/content/fixtures/portfolio-demo.ts';
 import { portfolioCopy } from '../src/config/portfolio.ts';
 
@@ -19,9 +14,6 @@ let Page;
 let ProjectsPage;
 let ProjectPage;
 let getStaticPaths;
-let Image;
-let provider;
-let fixture;
 let ResumePage;
 let portfolioState;
 
@@ -46,32 +38,12 @@ before(async () => {
   ({ default: ProjectPage, getStaticPaths } = await server.ssrLoadModule('/src/pages/progetti/[slug].astro'));
   ({ default: ResumePage } = await server.ssrLoadModule('/src/pages/cv.astro'));
   ({ state: portfolioState } = await server.ssrLoadModule('/src/content/portfolio-repository.ts'));
-  ({ default: Image } = await server.ssrLoadModule('/src/components/ContentImage.astro'));
-  ({ contentProvider: provider } = await server.ssrLoadModule('/src/content/provider.ts'));
-  provider.getHome = async () => {
-    if (fixture.error) throw fixture.error;
-    return fixture.home;
-  };
-  provider.getProfile = async () => {
-    assert(fixture.profile, 'Il profilo non deve essere letto per la home essenziale');
-    return fixture.profile;
-  };
-  provider.getProjects = async () => {
-    assert(fixture.projects, 'I progetti non devono essere letti per la home essenziale');
-    return fixture.projects;
-  };
   container = await experimental_AstroContainer.create({ astroConfig: config });
 });
 
 after(async () => { await server?.close(); });
 
 async function render(overrides = {}, { page = Page, path = '/', props = {} } = {}) {
-  fixture = {
-    home: readHome(home),
-    profile: readProfile({ name: 'Nome di prova', headline: 'Profilo', contactEmail: 'contatto@example.com' }),
-    projects: [],
-    ...overrides,
-  };
   portfolioState.data = overrides.portfolio ?? {};
   portfolioState.error = overrides.portfolioError ?? null;
   return load(await container.renderToString(page, {
@@ -79,38 +51,52 @@ async function render(overrides = {}, { page = Page, path = '/', props = {} } = 
   }));
 }
 
-test('il visitatore legge il nome scelto, metadati coerenti e naviga verso sezioni esistenti', async () => {
-  const html = await render({ home: readHome({ ...home, displayName: 'Mario Penna', title: '{nome} | Portfolio' }) });
-  assert.equal(html('title').text(), 'Mario Penna | Portfolio');
-  assert.equal(html('header .brand').text(), 'Mario Penna*');
-  assert.equal(html('footer .brand').text(), 'Mario Penna*');
-  assert.equal(html('#about-title').text(), 'Piacere, Mario Penna.');
-  assert.equal(html('h1').length, 1);
-  assert.equal(html('main#contenuto').attr('tabindex'), '-1');
-  assert.equal(html('[data-home-description]').text(), html('meta[name=description]').attr('content'));
-  assert.equal(html('link[rel=canonical]').attr('href'), `${config.site}${config.base}/`);
-  assert.equal(html('header .brand').attr('href'), `${config.base}/`);
-  for (const link of html('a[href^="#"]').toArray()) {
-    const id = html(link).attr('href').slice(1);
-    assert.equal(html('[id]').toArray().filter((element) => html(element).attr('id') === id).length, 1);
-  }
+test('la home mostra una breve presentazione, link al CV e solo i progetti in evidenza nell’ordine editoriale', async () => {
+  const projects = [portfolioDemo.projects[1], portfolioDemo.projects[2], portfolioDemo.projects[0]];
+  const profile = {...portfolioDemo.profile, firstName:'Nome <script>', shortBio:'Bio <b>letterale</b>'};
+  const html = await render({portfolio:{profile, projects}});
+  assert.equal(html('h1').length,1);
+  assert.equal(html('title').text(), `${profile.firstName} ${profile.lastName} | ${portfolioCopy.brand}`);
+  assert.equal(html('meta[name=description]').attr('content'),profile.shortBio);
+  assert.equal(html('[data-home-description]').text(),profile.shortBio);
+  assert.equal(html('nav [aria-current=page]').attr('href'),`${config.base}/`);
+  assert.equal(html('.home-actions .button').attr('href'),`${config.base}/cv/`);
+  assert.equal(html('.home-actions .text-link').attr('href'),'#progetti-in-evidenza');
+  assert.deepEqual(html('.project-card h3').toArray().map(element=>html(element).text()), [projects[0].title, projects[2].title]);
+  assert.equal(html('.home-portrait, main script, main b, a[href^="mailto:"], a[href^="tel:"]').length,0);
+  assert.equal(html('.home-featured-heading > a').attr('href'),`${config.base}/progetti/`);
+  assert.equal(html('.home-summary').text().includes(profile.fullBio[0]),false);
+  const listing=await render({portfolio:{projects}}, {page:ProjectsPage,path:'/progetti/'});
+  assert.equal(listing('.project-card h2').first().text(),html('.project-card h3').first().text());
+  assert.equal(listing('.project-link').first().attr('href'),html('.project-link').first().attr('href'));
+  for(const link of html('a[href^="#"]').toArray()) assert.equal(html(html(link).attr('href')).length,1);
 });
 
-test('i progetti seguono la selezione editoriale, omettono i riferimenti mancanti e aprono il dettaglio', async () => {
-  const projects = readProjects([
-    { title: 'Primo <script>alert(1)</script>', slug: 'primo', summary: 'Una descrizione', body: 'Una scelta\nUn risultato', technologies: ['Astro'], role: 'Sviluppo' },
-    { title: 'Secondo', slug: 'secondo', summary: 'Un’altra descrizione' },
-    { title: 'Fuori dalla selezione', slug: 'altro', summary: 'Non in evidenza' },
-  ]);
-  const html = await render({ projects, home: readHome({ ...home, featuredProjectSlugs: ['secondo', 'non-pubblicato', 'primo'] }) });
-  assert.deepEqual(html('.project-card h3').toArray().map((element) => html(element).text()), ['Secondo', 'Primo <script>alert(1)</script>']);
-  assert.equal(html('.empty-projects').length, 0);
-  assert.equal(html('.project-card script').length, 0);
-  assert.equal(html('.project-card').first().find('details, .tags').length, 0);
-  assert.deepEqual(html('.project-link').toArray().map((element) => html(element).attr('href')), [`${config.base}/progetti/secondo/`, `${config.base}/progetti/primo/`]);
-  assert(html('.project-link').last().text().includes('Primo <script>alert(1)</script>'));
-  assert.equal(html('.project-card .project-body').length, 0);
-  assert.equal(html('.tags li').text(), 'Astro');
+test('la home rende l’immagine scelta con alt e didascalia, caricamento prioritario e testo letterale', async () => {
+  const image={url:'https://cdn.sanity.io/images/bicktest/production/demo-800x600.png',alt:'Una foto <script>',caption:'Didascalia <b>letterale</b>'};
+  const html=await render({portfolio:{profile:{...portfolioDemo.profile,image}}});
+  assert.equal(html('.home-portrait img').length,1);
+  assert.equal(html('img').attr('src'),image.url);
+  assert.equal(html('img').attr('alt'),image.alt);
+  assert.equal(html('img').attr('loading'),'eager');
+  assert.equal(html('img').attr('fetchpriority'),'high');
+  assert.equal(html('img').attr('sizes'),'(max-width: 48rem) 90vw, 40vw');
+  assert.equal(html('figcaption').text(),image.caption);
+  assert.equal(html('main b, main script').length,0);
+  const noCaption=await render({portfolio:{profile:{...portfolioDemo.profile,image:{url:image.url,alt:image.alt}}}});
+  assert.equal(noCaption('figcaption').length,0);
+});
+
+test('la home senza profilo o senza selezioni resta navigabile e non mostra altri progetti come ripiego', async () => {
+  for(const portfolio of [{},{profile:portfolioDemo.profile,projects:portfolioDemo.projects.map(project=>({...project,featured:false}))}]) {
+    const html=await render({portfolio});
+    assert.equal(html('.project-card, .home-portrait').length,0);
+    assert.equal(html('.empty-projects h3').text(),portfolioCopy.home.emptyTitle);
+    assert.equal(html('.home-actions .button').attr('href'),`${config.base}/cv/`);
+  }
+  const empty=await render();
+  assert.equal(empty('h1').text(),portfolioCopy.home.title);
+  assert.equal(empty('meta[name=description]').attr('content'),portfolioCopy.home.introduction);
 });
 
 test('l’archivio segue il nuovo repository e genera dettagli senza filtri né ricerca', async () => {
@@ -180,6 +166,7 @@ test('un progetto mancante o uno slug non valido restituisce 404 e il dettaglio 
 
 test('gli errori del repository interrompono pagine e percorsi e la richiesta successiva può recuperare', async () => {
   const error = new Error('CMS non disponibile');
+  await assert.rejects(render({ portfolioError: error }), /CMS non disponibile/);
   await assert.rejects(render({ portfolioError: error }, { page: ProjectsPage, path: '/progetti/' }), /CMS non disponibile/);
   await assert.rejects(getStaticPaths(), /CMS non disponibile/);
   await assert.rejects(render({ portfolioError: error }, { page: ResumePage, path: '/cv/' }), /CMS non disponibile/);
@@ -228,42 +215,4 @@ test('il CV omette recapiti privati, sezioni vuote e valori mancanti senza inven
   const onlyResume = await render({portfolio: {resume: {work:[{role:'Ruolo',organization:'Ente',isCurrent:false,highlights:[]}]}}}, {page: ResumePage, path:'/cv/'});
   assert.equal(onlyResume('.profile-note, .resume-about, #formazione, #volontariato, #certificazioni').length, 0);
   assert.equal(onlyResume('.period-label').text(), 'Periodo non indicato');
-});
-
-test('senza selezioni e senza email il visitatore vede lo stato vuoto senza immagini o contatti fittizi', async () => {
-  const html = await render({ profile: readProfile({ name: 'Nome', headline: 'Profilo' }), home: readHome({ ...home, presentation: { ...home.presentation, visualNotes: [], approach: [] } }) });
-  assert.equal(html('.empty-projects h3').text(), home.presentation.projects.emptyTitle);
-  assert.equal(html('.project-card, .hero-image img, .pen-sketch, a[href^="mailto:"], .contact-email, .sketch-notes, .approach-notes').length, 0);
-});
-
-test('l’immagine scelta ha testo alternativo, dimensioni e sorgenti responsive senza diventare HTML editoriale', async () => {
-  const raw = { ...home, displayName: 'Mario Penna', heroImage: {
-    alt: 'Il ritratto di {nome} <script>',
-    asset: { url: 'https://cdn.sanity.io/images/bicktest/production/demo-800x600.png', metadata: { dimensions: { width: 800, height: 600 } } },
-  } };
-  const html = await render({ home: readHome(raw) });
-  const image = html('.hero-image img');
-  assert.equal(image.length, 1);
-  assert.equal(image.attr('alt'), 'Il ritratto di Mario Penna <script>');
-  assert.equal(image.attr('width'), '800');
-  assert.equal(image.attr('height'), '600');
-  assert.equal(image.attr('loading'), 'eager');
-  assert.equal(image.attr('fetchpriority'), 'high');
-  assert.equal(image.attr('decoding'), 'async');
-  assert(image.attr('srcset').includes('800w'));
-  assert.equal(html('.hero-image script').length, 0);
-  assert.equal(html('.hero-image').closest('[aria-hidden=true]').length, 0);
-  const lazy = load(await container.renderToString(Image, { props: { image: readImage(raw.heroImage), sizes: '50vw' } }));
-  assert.equal(lazy('img').attr('loading'), 'lazy');
-  assert.equal(lazy('img').attr('sizes'), '50vw');
-});
-
-test('la home precedente resta leggibile e un errore CMS può recuperare alla richiesta successiva', async () => {
-  const legacy = await render({ home: readHome({ title: 'Titolo precedente', description: 'Descrizione precedente' }), profile: null, projects: null });
-  assert.equal(legacy('h1').text(), 'Titolo precedente');
-  assert.equal(legacy('main p').text(), 'Descrizione precedente');
-  assert.equal(legacy('nav, .project-card').length, 0);
-  await assert.rejects(() => render({ error: new Error('CMS non disponibile') }), /CMS non disponibile/);
-  const recovered = await render();
-  assert.equal(recovered('h1').length, 1);
 });

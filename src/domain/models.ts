@@ -18,6 +18,7 @@ export interface Profile {
   headline: string;
   shortBio: string;
   fullBio: string[];
+  image?: PortfolioImage;
   location: { city: string; region?: string; country?: string };
   contacts: { email?: Contact; phone?: Contact };
   socials: Social[];

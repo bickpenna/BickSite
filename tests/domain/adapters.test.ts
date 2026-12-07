@@ -7,7 +7,7 @@ import type { SanityReader } from '../../src/adapters/sanity/SanityAdapter.ts';
 import { profileQuery, projectQuery, projectsQuery, resumeQuery } from '../../src/adapters/sanity/queries.ts';
 import { normalizeProfile, normalizeProject, normalizeResume } from '../../src/domain/normalize.ts';
 import type { PortfolioRepository } from '../../src/domain/repository.ts';
-import { minimalProfile, minimalProject, policy, profile, project, rawProject, resume } from './fixtures.ts';
+import { image, rawImage, minimalProfile, minimalProject, policy, profile, project, rawProject, resume } from './fixtures.ts';
 
 // Compile-time contract with the installed SDK; the test suite never creates a network client.
 type Assert<T extends true> = T;
@@ -59,6 +59,19 @@ for (const [name, create] of factories) {
     assert.deepEqual(await adapter.getProject(project.slug), normalizeProject(project, policy));
   });
 }
+
+test('both adapters expose the same optional profile image without CMS fields or shared mutations', async () => {
+  const profileWithImage={...profile,image};
+  const adapters=[new InMemoryAdapter({profile:profileWithImage},policy),new SanityAdapter({fetch:async()=>({...profile,image:rawImage})},policy)];
+  for (const adapter of adapters) {
+    const first=await adapter.getProfile();
+    assert.ok(first?.image);
+    assert.deepEqual(first,normalizeProfile(profileWithImage,policy));
+    first.image.alt='Changed by consumer';
+    assert.deepEqual(await adapter.getProfile(),normalizeProfile(profileWithImage,policy));
+  }
+  assert.match(profileQuery,/image\{alt, caption, asset->\{url\}\}/);
+});
 
 test('InMemoryAdapter handles absent data and rejects invalid fixtures', async () => {
   const adapter = new InMemoryAdapter();

@@ -5,7 +5,9 @@ import type { ContentPolicy } from '../../domain/validation.ts';
 import { defaultSanityPolicy } from './policy.ts';
 
 export function mapProfile(value: unknown, policy: ContentPolicy = defaultSanityPolicy) {
-  return value == null ? null : normalizeProfile(value, policy);
+  if (value == null) return null;
+  const entry = record(value, 'profile');
+  return normalizeProfile({ ...entry, image: mapImage(entry.image, policy) }, policy);
 }
 
 export function mapResume(value: unknown) {

@@ -1,7 +1,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
 export const portfolioResume = defineType({
-  name: 'portfolioResume', title: 'Curriculum · nuovo dominio', type: 'document',
+  name: 'portfolioResume', title: 'Curriculum', type: 'document',
   fields: [
     ['work', 'Esperienze lavorative', 'portfolioExperience'],
     ['volunteer', 'Volontariato e Servizio Civile', 'portfolioExperience'],

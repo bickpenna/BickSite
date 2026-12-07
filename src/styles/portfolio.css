@@ -15,6 +15,24 @@
 .portfolio-shell button, .portfolio-shell input { font: inherit; }
 .portfolio-shell button { cursor: pointer; }
 .demo-notice { background: var(--highlight-yellow); border-bottom: 1px solid var(--ink-black); padding-block: .6rem; font: .8125rem/1.6 var(--font-label); }
+.home-introduction { display: grid; align-items: center; gap: clamp(2rem, 5vw, 5rem); padding-block: var(--space-page); }
+.home-introduction.with-image { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.home-introduction-copy { max-width: 46rem; }
+.home-introduction h1 { margin-top: var(--space-md); }
+.home-summary { max-width: 37rem; margin-top: var(--space-lg); font-size: clamp(1.35rem, 2.5vw, 1.65rem); line-height: 1.55; }
+.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin-top: var(--space-xl); }
+.home-portrait { position: relative; min-width: 0; margin: .5rem; padding: 1rem; border: 2px solid var(--ink-black); border-radius: var(--border-organic); background: var(--paper); box-shadow: var(--shadow-paper); transform: rotate(2deg); }
+.home-image-frame { aspect-ratio: 4 / 3; display: grid; place-items: center; overflow: hidden; }
+.home-image-frame img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.home-portrait figcaption { margin-top: .75rem; font: var(--text-small)/1.6 var(--font-label); color: var(--ink-blue); }
+.home-featured { margin-bottom: var(--space-page); padding-top: 2.5rem; border-top: 2px dashed var(--grid); scroll-margin-top: 8rem; }
+.home-featured-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 2rem; }
+.home-featured-heading h2 { margin-top: .5rem; }
+.home-featured-heading p:last-child { margin-top: 1rem; max-width: 38rem; }
+.home-featured-heading > a { flex-shrink: 0; }
+.home-featured .archive-card:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; align-items: start; }
+.home-featured .archive-card:only-child > .project-visual { grid-column: 1; grid-row: 1 / 7; align-self: center; }
+.home-featured .archive-card:only-child > :not(.project-visual) { grid-column: 2; }
 .archive-intro, .resume-intro { display: flex; justify-content: space-between; align-items: end; gap: var(--space-xl); padding-block: var(--space-page) 2.5rem; }
 .archive-intro > div, .resume-intro > div { max-width: 46rem; }
 .archive-intro h1, .resume-intro h1 { margin-top: var(--space-md); }
@@ -25,7 +43,7 @@
 .portfolio-shell .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 1.5rem; }
 .portfolio-shell .archive-card { flex: 1; padding: var(--space-card); gap: 1rem; box-shadow: 3px 4px 0 var(--ink-black); transition: transform var(--motion-fast) ease-out; }
 .archive-card:hover { transform: translateY(-3px); }
-.portfolio-shell .archive-card h2 { font: 400 var(--text-card-title)/1.25 var(--font-display); }
+.portfolio-shell .archive-card :is(h2, h3) { font: 400 var(--text-card-title)/1.25 var(--font-display); }
 .archive-card > p { line-height: 1.5; }
 .project-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; font: var(--text-small)/1.5 var(--font-label); }
 .project-meta > span:first-child { color: var(--ink-blue); text-decoration: underline wavy var(--ink-red); text-underline-offset: .4em; }
@@ -140,6 +158,12 @@
   .project-story-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 2rem; }
 }
 @media (max-width: 48rem) {
+  .home-introduction.with-image { grid-template-columns: 1fr; }
+  .home-introduction h1 { font-size: clamp(2.25rem, 8vw, 3.5rem); }
+  .home-portrait { width: min(100% - 1rem, 28rem); justify-self: center; transform: none; }
+  .home-featured { scroll-margin-top: 11rem; }
+  .home-featured .archive-card:only-child { display: flex; }
+
   .portfolio-shell .site-header nav { gap: .75rem 1.25rem; }
   .portfolio-shell .site-header .header-content { padding-block: .75rem; gap: .25rem; }
   .demo-notice { font-size: .75rem; }

@@ -4,6 +4,15 @@ export const portfolioCopy = {
   demo: 'Anteprima con dati dimostrativi. Progetti, persone ed esperienze sono esempi.',
   draftPreview: 'Anteprima locale con contenuti in bozza. Le modifiche non sono pubblicate.',
   footer: { description: 'Idee, percorsi e cose costruite. Un appunto alla volta.', backToTop: 'Torna all’inizio' },
+  home: {
+    title: 'Il mio spazio', eyebrow: 'QUALCOSA SU DI ME', greeting: 'Ciao, sono',
+    introduction: 'Sviluppo web, progetti e appunti del mio percorso.',
+    resumeLink: 'Leggi il mio CV', projectsLink: 'Esplora i progetti',
+    featuredEyebrow: 'DAL TAVOLO DA LAVORO', featuredTitle: 'Progetti in evidenza',
+    featuredIntroduction: 'Una selezione di progetti a cui ho lavorato.', allProjects: 'Tutti i progetti',
+    emptyTitle: 'Il prossimo progetto è in preparazione.',
+    emptyDescription: 'Qui raccoglierò una selezione dei miei lavori.',
+  },
   projects: {
     eyebrow: 'DAL TAVOLO DA LAVORO', title: 'Tutti i progetti',
     introduction: 'Dall’idea alle cose che funzionano. Qui raccolgo i progetti, le scelte fatte e quello che ho imparato costruendoli.',

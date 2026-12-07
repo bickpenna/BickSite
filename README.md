@@ -33,7 +33,9 @@ Il provider espone `getHome()`, `getProfile()`, `getProjects()` e `getProject(sl
 | `src/layouts/`, `src/components/`, `src/styles/` | Documento, navigazione, fondo pagina, scheda progetto e variabili del sistema visivo condivisi |
 | `src/assets/fonts/`, `public/fonts/` | Font serviti localmente e licenze Apache/OFL |
 | `src/content/` | Provider locale/Sanity, query, mapping e validazione di homepage, CV e progetti |
+| `src/domain/`, `src/adapters/` | Nuovo dominio TypeScript indipendente da Astro e adapter Sanity/in memoria; contratto e composizione in [docs/data-layer.md](docs/data-layer.md) |
 | `studio/` | Pannello editoriale Sanity, schemi e dipendenze con lockfile separato |
+| `studio/sanity/schemas/` | Schemi del nuovo dominio portfolio, separati dai documenti già usati dalle pagine |
 | `tests/`, `scripts/` | Test del provider, verifica del report LCOV e dell’HTML prodotto |
 | `.github/workflows/` | Controlli delle PR e pubblicazione su Pages |
 
@@ -43,8 +45,10 @@ Il provider espone `getHome()`, `getProfile()`, `getProjects()` e `getProject(sl
 | --- | --- |
 | `npm ci --dry-run` | Verifica la coerenza del lockfile dopo modifiche alle dipendenze |
 | `npm test` | Verifica provider locale/Sanity, homepage, CV, date, percorsi, immagini e configurazione; rende homepage, elenco e dettaglio con dati controllati per schede condivise, percorsi generabili, metadati, stato vuoto, campi assenti, escaping ed errori/recupero |
+| `npm run test:domain` | Esegue solo i test TypeScript del nuovo dominio e degli adapter, senza rete o credenziali |
 | `npm run test:coverage` | Genera LCOV con V8 e applica soglie del 95% sulle righe, 90% sui rami e 100% sulle funzioni |
 | `npm run check` | Controlla tipi e componenti Astro |
+| `npm run check:domain` | Controlla dominio, adapter e nuovi test con strict, exactOptionalPropertyTypes e noUncheckedIndexedAccess, senza dipendenze dal compilatore Astro |
 | `npm run build` | Genera il sito statico in `dist/` |
 | `npm run check:build` | Ispeziona tutte le pagine HTML generate: lingua, canonical, titolo principale e metadati, link e ancore interni, assenza di font/script remoti; in modalità locale confronta anche testi, stato vuoto ed email attesi. Legge `.env` se presente |
 | `npm --prefix studio ci --dry-run --ignore-scripts` | Verifica il lockfile dello Studio dopo modifiche alle dipendenze |
@@ -58,6 +62,8 @@ Il provider espone `getHome()`, `getProfile()`, `getProjects()` e `getProject(sl
 L’analisi locale richiede SonarScanner CLI, `SONAR_TOKEN`, `SONAR_HOST_URL=https://sonarcloud.io` e le chiavi del progetto esportate nell’ambiente. In GitHub Actions le chiavi sono le variabili `SONAR_ORGANIZATION` e `SONAR_PROJECT_KEY`, il token è il secret `SONAR_TOKEN`. Il progetto SonarCloud deve usare l’analisi da CI e supportare le PR su entrambi i branch.
 
 La CI frontend usa `CONTENT_SOURCE=local` e i test Sanity usano risposte simulate, senza accedere a un account. La CI dello Studio compila con il Project ID sintetico `bicktest` e dataset `production`: non crea né modifica un progetto remoto. Per eseguire gli stessi controlli senza progetto, esportare `SANITY_STUDIO_PROJECT_ID=bicktest` e `SANITY_STUDIO_DATASET=production`. La copertura V8 e il perimetro Sonar attuali riguardano il frontend e i suoi script; gli schemi dello Studio sono verificati tramite TypeScript, estrazione e build e restano fuori da tali metriche. La configurazione Vite dello Studio indica esplicitamente `studio/tsconfig.json`, così estrazione e build funzionano anche senza installare le dipendenze Astro della cartella superiore.
+
+La fase dati aggiunge `PortfolioRepository` (`ContentAdapter`), `SanityAdapter` e `InMemoryAdapter`. I test e la copertura ordinari comprendono anche questi moduli; `npm run check` esegue inoltre il controllo TypeScript dedicato. Le pagine esistenti continuano a usare `src/content/`: il passaggio al nuovo contratto e la migrazione dei documenti richiedono un intervento successivo. Lo Studio espone i nuovi schemi nella sezione **Dominio portfolio · fase 1**, con singleton `portfolioProfile` e `portfolioResume` e documenti `portfolioProject`. Salvare nei nuovi schemi non aggiorna le pagine attuali. Le regole di composizione, i valori predefiniti e i limiti della copertura sono descritti in [docs/data-layer.md](docs/data-layer.md).
 
 Lo Studio fissa override mirati per `js-yaml`, `smol-toml`, `tar`, `ws` e `minimatch` nelle dipendenze indirette della CLI. Correggono gli avvisi di audit rilevati durante l’integrazione. `tar` e `minimatch` richiedono una major successiva ai vincoli dei rispettivi utilizzatori: la compatibilità verificata copre Node 24, compilazione dello schema, build e comandi CLI esercitati; rivalutare gli override quando Sanity aggiorna tali vincoli.
 

@@ -1,0 +1,15 @@
+---
+import type { ProjectCardModel } from '../presentation/portfolio';
+import ProjectVisual from './ProjectVisual.astro';
+interface Props { project: ProjectCardModel; detailLabel: string; headingLevel?: 'h2' | 'h3'; tone?: 'blue' | 'green' | 'red'; }
+const { project, detailLabel, headingLevel: Heading = 'h2', tone = 'blue' } = Astro.props;
+---
+<article class="paper-card project-card archive-card">
+  <ProjectVisual title={project.title} image={project.image} tone={tone} />
+  <div class="project-meta"><span>{project.tags?.[0] ?? 'Progetto'}</span>{project.year && <span>{project.year}</span>}</div>
+  <Heading>{project.title}</Heading>
+  <p>{project.summary}</p>
+  {project.technologies.length > 0 && <ul class="tags" aria-label="Tecnologie">{project.technologies.map((technology) => <li>{technology}</li>)}</ul>}
+  <a class="project-link archive-link" href={`${import.meta.env.BASE_URL}progetti/${project.slug}/`}>{detailLabel}<span class="visually-hidden">: {project.title}</span></a>
+  <slot />
+</article>

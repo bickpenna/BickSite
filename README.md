@@ -1,38 +1,87 @@
 # BickSite
 
-Sito personale di bickpenna in Astro. La base genera una homepage statica tramite un adapter di contenuti locali. I prototipi in `Design/` guidano le future pagine di curriculum, portfolio e richieste di progetto.
+Portfolio personale di bickpenna in Astro e TypeScript, con contenuti gestiti in Sanity. La homepage presenta una breve bio, un’immagine facoltativa, il collegamento al CV e i progetti in evidenza. Homepage, archivio, dettagli e curriculum usano lo stesso `PortfolioRepository`, indipendente da Astro e dal formato del CMS.
 
 ## Avvio locale
 
-Usare la versione di Node indicata in `.nvmrc` (con nvm, eseguire `nvm install`), poi `npm ci` e `npm run dev`. L’anteprima è disponibile sul percorso `/BickSite/` all’indirizzo indicato da Astro. Per lo sviluppo locale basta il contenuto incluso nel repository.
+Usare Node nella versione di `.nvmrc`, poi `npm ci --ignore-scripts` e `npm run dev`. Il sito è disponibile sul percorso `/BickSite/` all’indirizzo indicato da Astro. Senza configurazione, il repository locale contiene dati vuoti.
+
+Copiare `.env.example` in `.env` e scegliere la sorgente:
+
+| Variabile | Uso |
+| --- | --- |
+| `PORTFOLIO_SOURCE` | `local` per dati vuoti, `sanity` per il CMS |
+| `SANITY_PROJECT_ID`, `SANITY_DATASET` | Destinazione Sanity quando la sorgente è `sanity` |
+| `SANITY_API_READ_TOKEN` | Token server Viewer per dataset privati o bozze, senza prefisso `PUBLIC_` |
+| `PORTFOLIO_PREVIEW_DRAFTS` | `true` per leggere bozze solo in sviluppo; richiede il token Viewer |
+| `PORTFOLIO_DEMO` | `true` per fixture sintetiche esplicite solo in sviluppo |
+| `PORTFOLIO_LINK_HOSTS` | Host HTTPS esatti ammessi per link, repository, demo e social, separati da virgole |
+
+Per l’anteprima reale usare `PORTFOLIO_SOURCE=sanity`, `PORTFOLIO_DEMO=false`, `PORTFOLIO_PREVIEW_DRAFTS=true` e gli host `assoe.it,github.com`, con le variabili Sanity e il token Viewer. Avviare `npm run dev -- --host 127.0.0.1 --port 4323` e aprire [Homepage](http://127.0.0.1:4323/BickSite/), [Progetti](http://127.0.0.1:4323/BickSite/progetti/), [CV](http://127.0.0.1:4323/BickSite/cv/) o [Assoe](http://127.0.0.1:4323/BickSite/progetti/sito-assoe/). Le modifiche salvate in bozza appaiono ricaricando la pagina; non vengono pubblicate. I dettagli sono resi su richiesta in sviluppo; la build genera percorsi statici e legge sempre published.
+
+`npm run dev:portfolio -- --host 127.0.0.1 --port 4323` abilita la demo dichiarata con quattro progetti e un curriculum sintetico. Le build ignorano i flag demo/drafts. Un errore del CMS interrompe il caricamento senza ripiegare sulle fixture. `CONTENT_SOURCE` e il provider precedente sono rimossi.
+
+Lo Studio usa un pacchetto separato: `npm --prefix studio ci --ignore-scripts`, copiare `studio/.env.example` in `studio/.env`, compilare `SANITY_STUDIO_PROJECT_ID` e `SANITY_STUDIO_DATASET`, quindi `npm --prefix studio run dev`. Configurare l’origine locale fra le origini CORS del progetto. Le variabili `SANITY_STUDIO_` sono pubbliche: non inserirvi token.
+
+Il progetto dedicato è **BickSite**, Project ID `6u44a4wq`, dataset pubblico `production`. Il pannello contiene:
+
+- **Profilo e homepage**: nome, bio breve condivisa con il CV e **Immagine della homepage**. L’immagine è facoltativa; quando selezionata richiede testo alternativo e può avere una didascalia. Senza immagine non viene mostrato un sostituto fittizio.
+- **Curriculum**: lavoro, volontariato, formazione, competenze, lingue e certificazioni. Le esperienze conservano l’ordine editoriale degli array.
+- **Progetti**: il flag **In evidenza** seleziona i progetti della homepage, nell’**Ordine editoriale** impostato per l’archivio. Senza progetti selezionati compare uno stato vuoto; gli altri progetti restano nell’archivio.
+
+Le immagini sono risolte dall’adapter in URL HTTPS del CDN Sanity, testo alternativo e didascalia. Le pagine non leggono riferimenti o metadati CMS. La homepage usa soltanto la bio breve, senza duplicare il curriculum o i recapiti. Email e telefono sono facoltativi e il profilo attuale li omette interamente; `isPublic` governa solo la visualizzazione di un recapito presente, non l’accesso al dataset pubblico.
+
+L’archivio non include ricerca o filtri. I dettagli mostrano i campi disponibili e il ritorno all’elenco, senza progetti suggeriti. Il CV stampa tramite il browser o salva in PDF con stili dedicati. I documenti dei vecchi tipi restano nel dataset, ma non sono letti dalle pagine né esposti nello Studio corrente. Non sono previste conversioni o retrocompatibilità.
+
+La homepage è approvata. I test verificano bio breve, selezione featured e ordine editoriale, immagine opzionale, alt/didascalia, riferimenti non risolti, URL invalidi, metadati, stati vuoti ed errori. Le prove browser comprendono la home reale senza immagine e una build controllata con immagine caricata a 320/390/768/1440px, tastiera, focus e collegamenti. Non costituiscono una certificazione completa WCAG o cross-browser, né un caricamento reale di un’immagine nello Studio.
 
 ## Struttura
 
 | Percorso | Responsabilità |
 | --- | --- |
-| `Design/` | Sistema visivo e cinque prototipi di riferimento |
-| `src/pages/` | Route statiche Astro |
-| `src/content/` | Contratto del provider, scelta dell’adapter e dati della homepage |
-| `tests/`, `scripts/` | Test del provider, verifica del report LCOV e dell’HTML prodotto |
-| `docs/analisi-e-architettura.md` | Architettura, verifiche e storico degli interventi |
+| `Design/` | Sistema visivo e prototipi di riferimento |
+| `src/pages/` | Route Astro e caricamento dei dati dal repository |
+| `src/layouts/`, `src/components/`, `src/styles/` | Layout, navigazione, introduzione, schede e immagini condivisi, stili e variabili visive |
+| `src/assets/fonts/`, `public/fonts/` | Font locali e licenze Apache/OFL |
+| `src/content/` | Composizione del repository e fixture dimostrative solo in sviluppo |
+| `src/presentation/`, `src/config/` | Props e date per la UI, testi e configurazione delle pagine |
+| `src/domain/`, `src/adapters/` | Modelli, validazione e adapter Sanity/in memoria; contratto in [docs/data-layer.md](docs/data-layer.md) |
+| `studio/sanity/schemas/` | Schemi del dominio portfolio |
+| `tests/`, `scripts/` | Test unitari/rendering e verifiche LCOV/HTML |
+| `.github/workflows/` | Pipeline delle PR e pubblicazione su Pages |
 
 ## Verifiche e build
 
 | Comando | Scopo |
 | --- | --- |
-| `npm ci --dry-run` | Verifica la coerenza del lockfile dopo modifiche alle dipendenze |
-| `npm test` | Verifica il contratto del provider e la gestione dei dati |
-| `npm run test:coverage` | Genera LCOV con V8 e applica soglie del 95% sulle righe, 90% sui rami e 100% sulle funzioni |
-| `npm run check` | Controlla tipi e componenti Astro |
-| `npm run build` | Genera il sito statico in `dist/` |
-| `npm run check:build` | Confronta contenuto, lingua e metadati della homepage generata con i dati attesi |
-| `npm audit --omit=dev --audit-level=high` | Verifica le dipendenze di produzione tramite il registro npm |
-| `sonar-scanner -Dsonar.organization="$SONAR_ORGANIZATION" -Dsonar.projectKey="$SONAR_PROJECT_KEY"` | Analizza la stessa revisione con LCOV già generato e attende il Quality Gate |
+| `npm ci --dry-run` | Coerenza del lockfile dopo modifiche alle dipendenze |
+| `npm test` | Dominio, adapter, composizione, presentazione, route e rendering con dati controllati |
+| `npm run test:domain` | Unit test offline del dominio e degli adapter |
+| `npm run test:coverage` | V8/LCOV: almeno 95% righe, 90% rami, 100% funzioni e presenza di tutti i moduli previsti |
+| `npm run check` | Tipi e componenti Astro, poi controllo dedicato del dominio |
+| `npm run check:domain` | Dominio e relativi test con strict, exactOptionalPropertyTypes e noUncheckedIndexedAccess |
+| `npm run build` | Sito statico in `dist/` |
+| `npm run check:build` | HTML effettivo, metadati, percorsi/ancore, stati vuoti e assenza di anteprime nella build |
+| `npm audit --omit=dev --audit-level=high` | Dipendenze di produzione frontend |
+| `npm --prefix studio ci --dry-run --ignore-scripts` | Coerenza del lockfile Studio dopo modifiche alle dipendenze |
+| `npm --prefix studio run check` | Tipi e schemi dello Studio |
+| `npm --prefix studio run check:schema` | Estrazione locale dello schema in `studio/schema.json`, escluso da Git |
+| `npm --prefix studio run build` | Studio in `studio/dist/`, senza pubblicarlo |
+| `npm --prefix studio audit --omit=dev --audit-level=high` | Dipendenze di produzione Studio |
+| `sonar-scanner -Dsonar.organization="$SONAR_ORGANIZATION" -Dsonar.projectKey="$SONAR_PROJECT_KEY"` | Analisi degli stessi sorgenti con LCOV e attesa del Quality Gate |
 
-L’analisi locale richiede SonarScanner CLI, `SONAR_TOKEN`, `SONAR_HOST_URL=https://sonarcloud.io` e le chiavi del progetto esportate nell’ambiente. In GitHub Actions le chiavi sono le variabili `SONAR_ORGANIZATION` e `SONAR_PROJECT_KEY`, il token è il secret `SONAR_TOKEN`. Il progetto SonarCloud deve usare l’analisi da CI e supportare le PR su entrambi i branch.
+Usare Node 24, i lockfile e `npm ci --ignore-scripts` in entrambi i pacchetti. Per Sonar locale occorrono SonarScanner CLI e le variabili `SONAR_TOKEN`, `SONAR_HOST_URL`, `SONAR_ORGANIZATION`, `SONAR_PROJECT_KEY`. In CI le chiavi sono variabili GitHub e il token è un secret. L’analisi da CI deve supportare le PR sui due branch.
+
+I test della CI frontend usano `PORTFOLIO_SOURCE=local` e iniettano un client simulato senza rete o account. Build e controllo HTML usano invece `PORTFOLIO_SOURCE=sanity` con le variabili Actions `SANITY_PROJECT_ID`, `SANITY_DATASET` e `PORTFOLIO_LINK_HOSTS`, per generare e verificare i contenuti pubblicati reali. Il dataset pubblico non richiede token di lettura in CI. Studio usa `SANITY_STUDIO_PROJECT_ID=bicktest`, `SANITY_STUDIO_DATASET=production`, senza scritture remote. V8 riguarda i moduli eseguibili JS/MJS/TS di `src`; Astro/CSS richiedono rendering e browser, gli schemi Studio tipi/estrazione/build. La configurazione Vite Studio indica il suo `tsconfig.json` e mantiene separato il pacchetto.
+
+Lo Studio fissa override mirati per `js-yaml`, `smol-toml`, `tar`, `ws` e `minimatch` nelle dipendenze CLI. Le major imposte a `tar` e `minimatch` richiedono di rivalutare compatibilità e audit quando Sanity aggiorna i relativi vincoli.
 
 ## Pull request e pubblicazione
 
-Aprire i branch di lavoro da `develop` e indirizzare le PR a `develop`. Per un rilascio, aprire una PR da `develop` a `main`. Su entrambi i branch sono obbligatori i check GitHub Actions **Verifiche Astro** e **Quality Gate Sonar**, con il branch della PR aggiornato e le conversazioni risolte.
+Aprire branch da `develop` aggiornato e PR verso `develop`, integrate con squash dopo pipeline locale, Quality Gate e CI della PR sulla revisione proposta. `main` è il ramo di pubblicazione e richiede una richiesta di rilascio distinta.
 
-La prima PR verso `develop` introduce il workflow GitHub Actions per le verifiche e il deploy su Pages da `main`.
+Il workflow `Verifica e pubblicazione` verifica PR e push a `develop`/`main`. Solo su `main` distribuisce l’artefatto verificato dopo i job frontend, Studio e Sonar. Verificare **Pubblica su Pages** in Actions e il deployment `github-pages`; URL previsto [bickpenna.github.io/BickSite](https://bickpenna.github.io/BickSite/).
+
+Contenuti Sanity e codice hanno cicli distinti: salvare una bozza non pubblica, pubblicare un documento non avvia automaticamente Pages. La build in CI legge i documenti pubblicati del dataset configurato; i push su `main` distribuiscono l’output su Pages. Per aggiornamenti solo editoriali, pubblicare nello Studio e avviare manualmente il workflow su `main`. Hosting Studio, anteprima remota e trigger automatico dal CMS restano separati. I segreti non entrano nell’artefatto statico.
+
+Permanent Marker, Truculenta e Spline Sans Mono sono serviti localmente, con licenze incluse in `public/fonts/`.

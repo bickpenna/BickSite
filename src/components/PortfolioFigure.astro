@@ -1,0 +1,8 @@
+---
+import type { PortfolioImage } from '../domain/models';
+import ContentImage from './ContentImage.astro';
+import { toDisplayImage } from '../presentation/portfolio';
+interface Props { image: PortfolioImage; label?: string; }
+const { image, label } = Astro.props;
+---
+<figure class="portfolio-figure"><ContentImage image={toDisplayImage(image)} sizes="(max-width: 48rem) 100vw, 60vw" />{(label || image.caption) && <figcaption>{label && <strong>{label}</strong>}{image.caption && <span>{image.caption}</span>}</figcaption>}</figure>

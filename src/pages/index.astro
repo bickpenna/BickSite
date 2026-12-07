@@ -1,23 +1,20 @@
 ---
-import { contentProvider } from '../content/provider';
-
-const home = await contentProvider.getHome();
-const canonical = new URL(Astro.url.pathname, Astro.site);
+import PortfolioLayout from '../layouts/PortfolioLayout.astro';
+import HomeIntroduction from '../components/HomeIntroduction.astro';
+import ProjectList from '../components/ProjectList.astro';
+import EmptyProjects from '../components/EmptyProjects.astro';
+import { getPortfolioRepository, isPortfolioDemo, isPortfolioDraftPreview } from '../content/portfolio-repository';
+import { portfolioCopy } from '../config/portfolio';
+const repository = await getPortfolioRepository();
+const [profile, projects] = await Promise.all([repository.getProfile(), repository.getProjects()]);
+const featuredProjects = projects.filter((project) => project.featured);
+const copy = portfolioCopy.home;
+const title = profile ? `${profile.firstName} ${profile.lastName}` : copy.title;
 ---
-
-<!doctype html>
-<html lang="it">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{home.title}</title>
-    <meta name="description" content={home.description} />
-    <link rel="canonical" href={canonical} />
-  </head>
-  <body>
-    <main>
-      <h1>{home.title}</h1>
-      <p>{home.description}</p>
-    </main>
-  </body>
-</html>
+<PortfolioLayout title={title} description={profile?.shortBio ?? copy.introduction} demo={isPortfolioDemo} draftPreview={isPortfolioDraftPreview}>
+  <HomeIntroduction profile={profile} />
+  <section class="home-featured" id="progetti-in-evidenza" aria-labelledby="home-projects-title">
+    <header class="home-featured-heading"><div><p class="eyebrow green">{copy.featuredEyebrow}</p><h2 id="home-projects-title">{copy.featuredTitle}</h2><p>{copy.featuredIntroduction}</p></div><a class="text-link" href={`${import.meta.env.BASE_URL}progetti/`}>{copy.allProjects}</a></header>
+    {featuredProjects.length > 0 ? <ProjectList projects={featuredProjects} headingLevel="h3" /> : <EmptyProjects title={copy.emptyTitle} description={copy.emptyDescription} headingLevel="h3" />}
+  </section>
+</PortfolioLayout>

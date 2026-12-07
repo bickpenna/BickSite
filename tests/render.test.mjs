@@ -1,0 +1,218 @@
+import assert from 'node:assert/strict';
+import { before, after, test } from 'node:test';
+import { createServer } from 'vite';
+import astro from '@astrojs/vite-plugin-astro';
+import { experimental_AstroContainer } from 'astro/container';
+import { load } from 'cheerio';
+import config from '../astro.config.mjs';
+import { portfolioDemo } from '../src/content/fixtures/portfolio-demo.ts';
+import { portfolioCopy } from '../src/config/portfolio.ts';
+
+let server;
+let container;
+let Page;
+let ProjectsPage;
+let ProjectPage;
+let getStaticPaths;
+let ResumePage;
+let portfolioState;
+
+before(async () => {
+  server = await createServer({
+    configFile: false, base: `${config.base}/`, logLevel: 'error',
+    plugins: [{ name: 'controlled-portfolio-repository', enforce: 'pre', load(id) {
+      if (id.endsWith('/src/content/portfolio-repository.ts')) return `
+        import { InMemoryAdapter } from '/src/adapters/in-memory/InMemoryAdapter.ts';
+        export const state = { data: {}, error: null };
+        export const isPortfolioDemo = false;
+        export const isPortfolioDraftPreview = false;
+        export async function getPortfolioRepository() {
+          if (state.error) throw state.error;
+          return new InMemoryAdapter(state.data, {linkHosts: ['example.test', 'github.com'], imageHosts: ['cdn.sanity.io']});
+        }`;
+    } }, astro({ site: config.site, trailingSlash: config.trailingSlash })],
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+  });
+  ({ default: Page } = await server.ssrLoadModule('/src/pages/index.astro'));
+  ({ default: ProjectsPage } = await server.ssrLoadModule('/src/pages/progetti/index.astro'));
+  ({ default: ProjectPage, getStaticPaths } = await server.ssrLoadModule('/src/pages/progetti/[slug].astro'));
+  ({ default: ResumePage } = await server.ssrLoadModule('/src/pages/cv.astro'));
+  ({ state: portfolioState } = await server.ssrLoadModule('/src/content/portfolio-repository.ts'));
+  container = await experimental_AstroContainer.create({ astroConfig: config });
+});
+
+after(async () => { await server?.close(); });
+
+async function render(overrides = {}, { page = Page, path = '/', props = {} } = {}) {
+  portfolioState.data = overrides.portfolio ?? {};
+  portfolioState.error = overrides.portfolioError ?? null;
+  return load(await container.renderToString(page, {
+    request: new Request(`${config.site}${config.base}${path}`), props, params: { slug: path.split('/')[2] }, partial: false,
+  }));
+}
+
+test('la home mostra una breve presentazione, link al CV e solo i progetti in evidenza nell’ordine editoriale', async () => {
+  const projects = [portfolioDemo.projects[1], portfolioDemo.projects[2], portfolioDemo.projects[0]];
+  const profile = {...portfolioDemo.profile, firstName:'Nome <script>', shortBio:'Bio <b>letterale</b>'};
+  const html = await render({portfolio:{profile, projects}});
+  assert.equal(html('h1').length,1);
+  assert.equal(html('title').text(), `${profile.firstName} ${profile.lastName} | ${portfolioCopy.brand}`);
+  assert.equal(html('meta[name=description]').attr('content'),profile.shortBio);
+  assert.equal(html('[data-home-description]').text(),profile.shortBio);
+  assert.equal(html('nav [aria-current=page]').attr('href'),`${config.base}/`);
+  assert.equal(html('.home-actions .button').attr('href'),`${config.base}/cv/`);
+  assert.equal(html('.home-actions .text-link').attr('href'),'#progetti-in-evidenza');
+  assert.deepEqual(html('.project-card h3').toArray().map(element=>html(element).text()), [projects[0].title, projects[2].title]);
+  assert.equal(html('.home-portrait, main script, main b, a[href^="mailto:"], a[href^="tel:"]').length,0);
+  assert.equal(html('.home-featured-heading > a').attr('href'),`${config.base}/progetti/`);
+  assert.equal(html('.home-summary').text().includes(profile.fullBio[0]),false);
+  const listing=await render({portfolio:{projects}}, {page:ProjectsPage,path:'/progetti/'});
+  assert.equal(listing('.project-card h2').first().text(),html('.project-card h3').first().text());
+  assert.equal(listing('.project-link').first().attr('href'),html('.project-link').first().attr('href'));
+  for(const link of html('a[href^="#"]').toArray()) assert.equal(html(html(link).attr('href')).length,1);
+});
+
+test('la home rende l’immagine scelta con alt e didascalia, caricamento prioritario e testo letterale', async () => {
+  const image={url:'https://cdn.sanity.io/images/bicktest/production/demo-800x600.png',alt:'Una foto <script>',caption:'Didascalia <b>letterale</b>'};
+  const html=await render({portfolio:{profile:{...portfolioDemo.profile,image}}});
+  assert.equal(html('.home-portrait img').length,1);
+  assert.equal(html('img').attr('src'),image.url);
+  assert.equal(html('img').attr('alt'),image.alt);
+  assert.equal(html('img').attr('loading'),'eager');
+  assert.equal(html('img').attr('fetchpriority'),'high');
+  assert.equal(html('img').attr('sizes'),'(max-width: 48rem) 90vw, 40vw');
+  assert.equal(html('figcaption').text(),image.caption);
+  assert.equal(html('main b, main script').length,0);
+  const noCaption=await render({portfolio:{profile:{...portfolioDemo.profile,image:{url:image.url,alt:image.alt}}}});
+  assert.equal(noCaption('figcaption').length,0);
+});
+
+test('la home senza profilo o senza selezioni resta navigabile e non mostra altri progetti come ripiego', async () => {
+  for(const portfolio of [{},{profile:portfolioDemo.profile,projects:portfolioDemo.projects.map(project=>({...project,featured:false}))}]) {
+    const html=await render({portfolio});
+    assert.equal(html('.project-card, .home-portrait').length,0);
+    assert.equal(html('.empty-projects h3').text(),portfolioCopy.home.emptyTitle);
+    assert.equal(html('.home-actions .button').attr('href'),`${config.base}/cv/`);
+  }
+  const empty=await render();
+  assert.equal(empty('h1').text(),portfolioCopy.home.title);
+  assert.equal(empty('meta[name=description]').attr('content'),portfolioCopy.home.introduction);
+});
+
+test('l’archivio segue il nuovo repository e genera dettagli senza filtri né ricerca', async () => {
+  const projects = portfolioDemo.projects;
+  const listing = await render({ portfolio: { projects } }, { page: ProjectsPage, path: '/progetti/' });
+  assert.equal(listing('h1').text(), 'Tutti i progetti.');
+  assert.equal(listing('title').text(), `${portfolioCopy.projects.title} | ${portfolioCopy.brand}`);
+  assert.equal(listing('meta[name=description]').attr('content'), portfolioCopy.projects.introduction);
+  assert.equal(listing('link[rel=canonical]').attr('href'), `${config.site}${config.base}/progetti/`);
+  assert.deepEqual(listing('.project-card h2').toArray().map(element => listing(element).text()), projects.map(project => project.title));
+  assert.equal(listing('form, input, select').length, 0);
+  assert.equal(listing('nav [aria-current=page]').attr('href'), `${config.base}/progetti/`);
+  assert.equal(listing(`nav a[href="${config.base}/cv/"]`).length, 1);
+  assert.equal(listing('.project-visual .project-drawing').length, projects.length);
+  const routes = await getStaticPaths();
+  assert.deepEqual(listing('.project-link').toArray().map(element => listing(element).attr('href')), routes.map(({params}) => `${config.base}/progetti/${params.slug}/`));
+  assert(routes.every(route => Object.keys(route.props).join() === 'project'));
+});
+
+test('il dettaglio espone racconto, link reali, immagini e confronto, con escaping e senza altri progetti', async () => {
+  const image = { url: 'https://cdn.sanity.io/images/bicktest/production/demo-800x600.png', alt: 'Schermata <script>', caption: 'Una didascalia' };
+  const project = { ...portfolioDemo.projects[0], title: 'Prova <script>alert(1)</script>', summary: 'Test "descrizione" <b>letterale</b>', description: ['Contesto <script>alert(1)</script>', 'Scelte e risultato'], links: { liveUrl: 'https://example.test/', repoUrl: 'https://github.com/example/project', demoUrl: 'https://example.test/demo' }, gallery: [image, {...image, caption: 'Dettaglio'}], redesignComparison: {beforeImage: image, afterImage: {url: image.url, alt: image.alt}} };
+  const html = await render({ portfolio: { projects: [project, portfolioDemo.projects[1]] } }, { page: ProjectPage, path: `/progetti/${project.slug}/`, props: { project: portfolioDemo.projects[1] } });
+  assert.equal(html('h1').length, 1);
+  assert.equal(html('h1').text(), project.title);
+  assert.equal(html('title').text(), `${project.title} | ${portfolioCopy.brand}`);
+  assert.equal(html('meta[name=description]').attr('content'), project.summary);
+  assert.equal(html('link[rel=canonical]').attr('href'), `${config.site}${config.base}/progetti/${project.slug}/`);
+  assert.equal(html('.project-story section').first().find('p').last().text(), 'Scelte e risultato');
+  assert.equal(html('main script, main b, iframe').length, 0);
+  assert.equal(html('.project-destinations a').length, 3);
+  assert.equal(html('img').length, 4);
+  assert.equal(html('img').first().attr('alt'), image.alt);
+  assert.equal(html('img').first().attr('loading'), 'lazy');
+  assert.equal(html('.project-comparison figure').length, 2);
+  assert.equal(html('.project-gallery figure').length, 1);
+  assert.deepEqual(html('.project-facts .tags li').toArray().map(element => html(element).text()), project.stack);
+  const projectLinks = html('a[href]').toArray().map(element => html(element).attr('href')).filter(href => href.startsWith(`${config.base}/progetti/`));
+  assert(projectLinks.every(href => href === `${config.base}/progetti/`));
+});
+
+test('l’archivio vuoto non genera percorsi e il dettaglio essenziale omette i campi assenti', async () => {
+  const listing = await render({}, { page: ProjectsPage, path: '/progetti/' });
+  assert.equal(listing('.project-card').length, 0);
+  assert.equal(listing('.empty-projects h2').text(), portfolioCopy.projects.emptyTitle);
+  assert.deepEqual(await getStaticPaths(), []);
+  const project = {id: 'essential', title: 'Solo i dati necessari', slug: 'essenziale', summary: 'Un riepilogo', featured: false, stack: [], tags: [], links: {}, gallery: []};
+  const detail = await render({portfolio: {projects: [project]}}, { page: ProjectPage, path: '/progetti/essenziale/' });
+  assert.equal(detail('h1').text(), project.title);
+  assert.equal(detail('.project-facts, .project-gallery, .project-comparison, .project-destinations, img').length, 0);
+  assert.equal(detail('.project-drawing').length, 1);
+});
+
+test('un progetto mancante o uno slug non valido restituisce 404 e il dettaglio rilegge le modifiche', async () => {
+  portfolioState.data = {};
+  portfolioState.error = null;
+  const missing = await container.renderToResponse(ProjectPage, {params: {slug: 'assente'}});
+  assert.equal(missing.status, 404);
+  const invalid = await container.renderToResponse(ProjectPage, {params: {slug: '../invalid'}});
+  assert.equal(invalid.status, 404);
+  const project = portfolioDemo.projects[0];
+  const first = await render({portfolio: {projects: [project]}}, {page: ProjectPage, path: `/progetti/${project.slug}/`});
+  const changed = await render({portfolio: {projects: [{...project, title: 'Titolo aggiornato'}]}}, {page: ProjectPage, path: `/progetti/${project.slug}/`});
+  assert.equal(first('h1').text(), project.title);
+  assert.equal(changed('h1').text(), 'Titolo aggiornato');
+});
+
+test('gli errori del repository interrompono pagine e percorsi e la richiesta successiva può recuperare', async () => {
+  const error = new Error('CMS non disponibile');
+  await assert.rejects(render({ portfolioError: error }), /CMS non disponibile/);
+  await assert.rejects(render({ portfolioError: error }, { page: ProjectsPage, path: '/progetti/' }), /CMS non disponibile/);
+  await assert.rejects(getStaticPaths(), /CMS non disponibile/);
+  await assert.rejects(render({ portfolioError: error }, { page: ResumePage, path: '/cv/' }), /CMS non disponibile/);
+  await assert.rejects(render({ portfolioError: error }, { page: ProjectPage, path: '/progetti/esempio/' }), /CMS non disponibile/);
+  const html = await render({}, { page: ProjectsPage, path: '/progetti/' });
+  assert.equal(html('.empty-projects').length, 1);
+});
+
+test('il CV rende le sezioni nell’ordine editoriale, date parziali, competenze e stampa progressiva', async () => {
+  const html = await render({portfolio: portfolioDemo}, {page: ResumePage, path: '/cv/'});
+  assert.equal(html('h1').text(), 'Il mio percorso.');
+  assert.equal(html('.resume-empty').length, 0);
+  assert.equal(html('#esperienze .timeline-entry').length, 2);
+  assert.equal(html('#esperienze .timeline-entry').first().find('h3').text(), portfolioDemo.resume.work[0].role);
+  assert.equal(html('#esperienze .period-label').first().text(), 'mar 2024 — Oggi');
+  assert.equal(html('#volontariato .period-label').text(), 'Dal 2021 · attività periodica');
+  assert.equal(html('#formazione .timeline-entry').length, 1);
+  assert.equal(html('#certificazioni .license-list li').length, 2);
+  assert.equal(html('.skill-group').length, 4);
+  assert.equal(html('.languages-sheet dd').length, 2);
+  assert.equal(html('[data-print-resume][hidden]').length, 1);
+  assert.equal(html('a[href^="mailto:"]').attr('href'), 'mailto:demo%40example.com');
+  assert.equal(html('a[href^="tel:"]').length, 0);
+  assert.equal(html('script').text().includes('+39 000'), false);
+  for (const link of html('.resume-index a').toArray()) {
+    assert.equal(html(html(link).attr('href')).length, 1);
+  }
+});
+
+test('il CV omette recapiti privati, sezioni vuote e valori mancanti senza inventare contenuti', async () => {
+  const empty = await render({}, {page: ResumePage, path: '/cv/'});
+  assert.equal(empty('.resume-empty').length, 1);
+  assert.equal(empty('.resume-grid, [data-print-resume]').length, 0);
+  const profile = {...portfolioDemo.profile, contacts: {}, socials: []};
+  const onlyProfile = await render({portfolio: {profile}}, {page: ResumePage, path: '/cv/'});
+  assert.equal(onlyProfile('.profile-name').length, 1);
+  assert.equal(onlyProfile('.profile-contacts, .resume-index, .resume-section').length, 0);
+  const privateProfile = {...profile, contacts: {email: {value:'private@example.test', isPublic:false}, phone: {value:'+00 9876',isPublic:false}}};
+  const hidden = await render({portfolio: {profile: privateProfile, resume:{}}}, {page: ResumePage, path: '/cv/'});
+  assert.equal(hidden('a[href^="mailto:"], a[href^="tel:"]').length, 0);
+  assert.equal(hidden.html().includes('private@example.test'), false);
+  assert.equal(hidden.html().includes('+00 9876'), false);
+  const visible = await render({portfolio: {profile: {...privateProfile, contacts: {phone:{value:'+00 (123) 456',isPublic:true}}, socials:[{platform:'GitHub',url:'https://github.com/example'}]}}}, {page: ResumePage, path: '/cv/'});
+  assert.equal(visible('a[href^="tel:"]').attr('href'), 'tel:+00123456');
+  assert.equal(visible('.profile-contacts a').length, 2);
+  const onlyResume = await render({portfolio: {resume: {work:[{role:'Ruolo',organization:'Ente',isCurrent:false,highlights:[]}]}}}, {page: ResumePage, path:'/cv/'});
+  assert.equal(onlyResume('.profile-note, .resume-about, #formazione, #volontariato, #certificazioni').length, 0);
+  assert.equal(onlyResume('.period-label').text(), 'Periodo non indicato');
+});

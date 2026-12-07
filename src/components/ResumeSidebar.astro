@@ -1,0 +1,26 @@
+---
+import type { Profile, Resume } from '../domain/models';
+import { portfolioCopy } from '../config/portfolio';
+interface Props { profile: Profile | null; resume: Resume | null; }
+const { profile, resume } = Astro.props;
+const copy = portfolioCopy.resume;
+const publicEmail = profile?.contacts.email?.isPublic ? profile.contacts.email.value : undefined;
+const publicPhone = profile?.contacts.phone?.isPublic ? profile.contacts.phone.value : undefined;
+---
+<aside class="resume-sidebar">
+  {profile && <section class="profile-note paper-card" aria-label="Profilo">
+    <p class="profile-nickname">@{profile.nickname}</p><p class="profile-name">{profile.firstName} <span class="profile-surname">{profile.lastName}</span><span aria-hidden="true">*</span></p>
+    <p class="profile-headline">{profile.headline}</p><p class="profile-location">{[profile.location.city, profile.location.region, profile.location.country].filter(Boolean).join(' · ')}</p>
+    {(publicEmail || publicPhone || profile.socials.length > 0) && <div class="profile-contacts">
+      <h2>{copy.contacts}</h2>
+      {publicEmail && <a href={`mailto:${encodeURIComponent(publicEmail)}`}>{publicEmail}</a>}
+      {publicPhone && <a href={`tel:${publicPhone.replace(/[^+\d]/g, '')}`}>{publicPhone}</a>}
+      {profile.socials.map((social) => <a href={social.url}>{social.platform}{social.handle && <span> · {social.handle}</span>}</a>)}
+    </div>}
+  </section>}
+  {resume && resume.skillGroups.length > 0 && <section class="skills-sheet paper-card" aria-labelledby="skills-title">
+    <h2 id="skills-title">{copy.skills}</h2>
+    {resume.skillGroups.map((group) => <div class="skill-group"><h3>{group.category}</h3><ul>{group.items.map((skill) => <li><span class:list={{ 'featured-skill': skill.featured }}>{skill.name}</span>{skill.level && <small>{skill.level}</small>}</li>)}</ul></div>)}
+  </section>}
+  {resume && resume.languages.length > 0 && <section class="languages-sheet" aria-labelledby="languages-title"><h2 id="languages-title">{copy.languages}</h2><dl>{resume.languages.map((language) => <div><dt>{language.language}</dt><dd>{language.fluency}</dd></div>)}</dl></section>}
+</aside>

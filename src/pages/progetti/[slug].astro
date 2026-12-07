@@ -1,0 +1,47 @@
+---
+import type { Project } from '../../domain/models';
+import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
+import ProjectVisual from '../../components/ProjectVisual.astro';
+import PortfolioFigure from '../../components/PortfolioFigure.astro';
+import { getPortfolioRepository, isPortfolioDemo, isPortfolioDraftPreview } from '../../content/portfolio-repository';
+import { slug as readProjectSlug } from '../../domain/validation';
+import { portfolioCopy } from '../../config/portfolio';
+import { toDisplayImage } from '../../presentation/portfolio';
+
+export async function getStaticPaths() {
+  const repository = await getPortfolioRepository();
+  const projects = await repository.getProjects();
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+interface Props { project?: Project; }
+let project = Astro.props.project;
+if (import.meta.env.DEV) {
+  let projectSlug: string;
+  try { projectSlug = readProjectSlug(Astro.params.slug); }
+  catch { return new Response('Progetto non trovato', { status: 404 }); }
+  const repository = await getPortfolioRepository();
+  project = await repository.getProject(projectSlug) ?? undefined;
+}
+if (!project) return new Response('Progetto non trovato', { status: 404 });
+const copy = portfolioCopy.projects;
+const comparison = project.redesignComparison;
+const hasFacts = !!project.role || project.stack.length > 0 || !!project.year;
+const links = [
+  { url: project.links.liveUrl, label: copy.live },
+  { url: project.links.repoUrl, label: copy.repository },
+  { url: project.links.demoUrl, label: copy.demo },
+].filter((link) => link.url);
+---
+<PortfolioLayout title={project.title} description={project.summary} demo={isPortfolioDemo} draftPreview={isPortfolioDraftPreview}>
+  <article class="project-detail" aria-labelledby="project-title">
+    <a class="text-link archive-back" href={`${import.meta.env.BASE_URL}progetti/`}>{copy.back}</a>
+    <header class="project-detail-header"><div><p class="eyebrow green">{[...project.tags, project.year].filter(Boolean).join(' · ')}</p><h1 id="project-title"><mark>{project.title}</mark></h1><p class="page-introduction">{project.summary}</p>{links.length > 0 && <div class="project-destinations">{links.map((link) => <a class="button" href={link.url}>{link.label}</a>)}</div>}</div><figure class="project-cover"><ProjectVisual title={project.title} image={project.gallery[0] ? toDisplayImage(project.gallery[0]) : undefined} />{project.gallery[0]?.caption && <figcaption>{project.gallery[0].caption}</figcaption>}</figure></header>
+    <div class:list={['project-story-grid', { 'no-facts': !hasFacts }]}><div class="project-story">
+      {project.description && project.description.length > 0 && <section aria-labelledby="project-description-title"><p class="eyebrow red">DALL’IDEA AL RISULTATO</p><h2 id="project-description-title">{copy.description}</h2>{project.description.map((paragraph) => <p>{paragraph}</p>)}</section>}
+      {comparison && <section class="project-comparison" aria-labelledby="comparison-title"><h2 id="comparison-title">{copy.comparison}</h2><div>{comparison.beforeImage && <PortfolioFigure image={comparison.beforeImage} label={copy.before} />}{comparison.afterImage && <PortfolioFigure image={comparison.afterImage} label={copy.after} />}</div></section>}
+      {project.gallery.length > 1 && <section class="project-gallery" aria-labelledby="gallery-title"><h2 id="gallery-title">{copy.gallery}</h2>{project.gallery.slice(1).map((image) => <PortfolioFigure image={image} />)}</section>}
+    </div>{hasFacts && <aside class="project-facts paper-card">{project.role && <div><h2>{copy.role}</h2><p>{project.role}</p></div>}{project.stack.length > 0 && <div><h2>{copy.stack}</h2><ul class="tags">{project.stack.map((item) => <li>{item}</li>)}</ul></div>}{project.year && <div><h2>Anno</h2><p>{project.year}</p></div>}</aside>}</div>
+    <footer class="project-return"><a class="text-link" href={`${import.meta.env.BASE_URL}progetti/`}>{copy.back}</a></footer>
+  </article>
+</PortfolioLayout>

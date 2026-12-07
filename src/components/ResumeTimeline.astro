@@ -1,0 +1,16 @@
+---
+import type { Experience } from '../domain/models';
+import { formatPeriod } from '../presentation/portfolio';
+interface Props { id: string; title: string; items: readonly Experience[]; }
+const { id, title, items } = Astro.props;
+---
+{items.length > 0 && <section class="resume-section" id={id} aria-labelledby={`${id}-title`}>
+  <h2 id={`${id}-title`}>{title}</h2>
+  <div class="resume-timeline">{items.map((item) => <article class="timeline-entry">
+    <div class="timeline-top"><h3>{item.role}</h3><span class:list={['period-label', { 'is-current': item.isCurrent }]}>{formatPeriod(item)}</span></div>
+    <p class="organization">{item.organization}</p>
+    {(item.employmentType || item.location) && <p class="experience-meta">{[item.employmentType, item.location].filter(Boolean).join(' · ')}</p>}
+    {item.summary && <p class="experience-summary">{item.summary}</p>}
+    {item.highlights.length > 0 && <ul class="resume-highlights">{item.highlights.map((highlight) => <li>{highlight}</li>)}</ul>}
+  </article>)}</div>
+</section>}

@@ -11,9 +11,9 @@ export const portfolioProfile = defineType({
     paragraphsField('fullBio', 'Biografia completa · paragrafi'),
     defineField({ name: 'location', title: 'Località', type: 'object', fields: [stringField('city', 'Città', true), stringField('region', 'Regione'), stringField('country', 'Paese')], validation: (rule) => rule.required() }),
     defineField({
-      name: 'contacts', title: 'Contatti', type: 'object', validation: (rule) => rule.required(),
+      name: 'contacts', title: 'Contatti', type: 'object',
       fields: [
-        defineField({ name: 'email', title: 'Email', type: 'portfolioEmailContact', validation: (rule) => rule.required() }),
+        defineField({ name: 'email', title: 'Email', type: 'portfolioEmailContact' }),
         defineField({ name: 'phone', title: 'Telefono', type: 'portfolioContact' }),
       ],
     }),

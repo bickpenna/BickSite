@@ -46,6 +46,7 @@ for (const [name, create] of factories) {
     const firstProjects = await adapter.getProjects();
     const firstProject = await adapter.getProject(project.slug);
     assert.ok(firstProfile && firstResume && firstProject && firstProjects[0]);
+    assert.ok(firstProfile.contacts.email);
     firstProfile.contacts.email.value = 'changed@example.test';
     firstProfile.fullBio.push('changed');
     firstResume.work[0]!.highlights.push('changed');

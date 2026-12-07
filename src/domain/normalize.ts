@@ -22,7 +22,7 @@ export function normalizeSocial(value: unknown, policy: ContentPolicy): Social {
 export function normalizeProfile(value: unknown, policy: ContentPolicy = defaultContentPolicy): Profile {
   const entry = record(value, 'profile');
   const location = record(entry.location, 'location');
-  const contacts = record(entry.contacts, 'contacts');
+  const contacts = entry.contacts == null ? {} : record(entry.contacts, 'contacts');
   return {
     firstName: text(entry.firstName, 'firstName'),
     lastName: text(entry.lastName, 'lastName'),
@@ -36,7 +36,7 @@ export function normalizeProfile(value: unknown, policy: ContentPolicy = default
       ...optional('country', optionalText(location.country, 'location.country')),
     },
     contacts: {
-      email: normalizeContact(contacts.email, true),
+      ...optional('email', contacts.email == null ? undefined : normalizeContact(contacts.email, true)),
       ...optional('phone', contacts.phone == null ? undefined : normalizeContact(contacts.phone)),
     },
     socials: list(entry.socials, 'socials').map((item) => normalizeSocial(item, policy)),

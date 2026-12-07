@@ -1,7 +1,6 @@
 ---
-import type { HomeContent } from '../content/provider';
 import PenDivider from './PenDivider.astro';
-interface Props { brand: string; content?: NonNullable<HomeContent['presentation']>['footer']; }
+interface Props { brand: string; content?: { description: string; backToTop: string }; }
 const { brand, content } = Astro.props;
 ---
 <footer class="site-footer">

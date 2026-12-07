@@ -1,6 +1,6 @@
 ---
-import type { ImageContent } from '../content/provider';
-interface Props { image: ImageContent; sizes: string; eager?: boolean; }
+import type { DisplayImage } from '../presentation/portfolio';
+interface Props { image: DisplayImage; sizes: string; eager?: boolean; }
 const { image, sizes, eager = false } = Astro.props;
 ---
 <img src={image.src} srcset={image.srcSet} sizes={sizes} width={image.width} height={image.height} alt={image.alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />

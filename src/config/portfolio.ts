@@ -1,0 +1,26 @@
+export const portfolioCopy = {
+  brand: 'bickpenna',
+  navigation: { home: 'Home', projects: 'Progetti', resume: 'Chi sono & CV' },
+  demo: 'Anteprima con dati dimostrativi. Progetti, persone ed esperienze sono esempi.',
+  draftPreview: 'Anteprima locale con contenuti in bozza. Le modifiche non sono pubblicate.',
+  footer: { description: 'Idee, percorsi e cose costruite. Un appunto alla volta.', backToTop: 'Torna all’inizio' },
+  projects: {
+    eyebrow: 'DAL TAVOLO DA LAVORO', title: 'Tutti i progetti',
+    introduction: 'Dall’idea alle cose che funzionano. Qui raccolgo i progetti, le scelte fatte e quello che ho imparato costruendoli.',
+    note: 'Ogni progetto, una storia diversa.', detail: 'Leggi il progetto',
+    emptyTitle: 'Il prossimo appunto è ancora da scrivere.', emptyDescription: 'I progetti arriveranno qui, con il loro percorso dall’idea al risultato.',
+    back: 'Tutti i progetti', description: 'Il progetto', stack: 'Gli strumenti', role: 'Il mio contributo',
+    gallery: 'Dentro il progetto', comparison: 'Prima e dopo', before: 'Prima', after: 'Dopo',
+    live: 'Visita il sito', repository: 'Apri il repository', demo: 'Apri la demo',
+    illustration: 'Schema illustrativo',
+    closing: 'Dietro ogni progetto c’è un percorso.', resumeLink: 'Leggi il mio CV',
+  },
+  resume: {
+    eyebrow: 'A MARGINE DEL CODICE', title: 'Il mio percorso',
+    introduction: 'Le esperienze, gli strumenti e le cose che porto con me quando inizio un nuovo progetto.',
+    print: 'Stampa o salva in PDF', work: 'Esperienze lavorative', volunteer: 'Volontariato e Servizio Civile',
+    education: 'Formazione', skills: 'Competenze', languages: 'Lingue', licenses: 'Patenti e certificazioni',
+    contacts: 'Parliamone', current: 'Oggi', unknownPeriod: 'Periodo non indicato',
+    emptyTitle: 'Sto riordinando il mio percorso.', emptyDescription: 'Il curriculum sarà disponibile qui, con esperienze, formazione e competenze.',
+  },
+} as const;

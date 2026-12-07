@@ -1,15 +1,15 @@
 ---
 import type { ProjectCardModel } from '../presentation/portfolio';
 import ProjectVisual from './ProjectVisual.astro';
-interface Props { project: ProjectCardModel; detailLabel: string; headingLevel?: 'h2' | 'h3'; variant?: 'compact' | 'archive'; tone?: 'blue' | 'green' | 'red'; }
-const { project, detailLabel, headingLevel: Heading = 'h3', variant = 'compact', tone = 'blue' } = Astro.props;
+interface Props { project: ProjectCardModel; detailLabel: string; headingLevel?: 'h2' | 'h3'; tone?: 'blue' | 'green' | 'red'; }
+const { project, detailLabel, headingLevel: Heading = 'h2', tone = 'blue' } = Astro.props;
 ---
-<article class:list={['paper-card', 'project-card', { 'archive-card': variant === 'archive' }]}>
-  {variant === 'archive' && <ProjectVisual title={project.title} image={project.image} tone={tone} />}
-  {variant === 'archive' ? <div class="project-meta"><span>{project.tags?.[0] ?? 'Progetto'}</span>{project.year && <span>{project.year}</span>}</div> : project.role && <p class="eyebrow green">{project.role}</p>}
+<article class="paper-card project-card archive-card">
+  <ProjectVisual title={project.title} image={project.image} tone={tone} />
+  <div class="project-meta"><span>{project.tags?.[0] ?? 'Progetto'}</span>{project.year && <span>{project.year}</span>}</div>
   <Heading>{project.title}</Heading>
   <p>{project.summary}</p>
   {project.technologies.length > 0 && <ul class="tags" aria-label="Tecnologie">{project.technologies.map((technology) => <li>{technology}</li>)}</ul>}
-  <a class:list={['project-link', variant === 'archive' ? 'archive-link' : 'text-link']} href={`${import.meta.env.BASE_URL}progetti/${project.slug}/`}>{detailLabel}<span class="visually-hidden">: {project.title}</span>{variant === 'compact' && <span aria-hidden="true"> ↗</span>}</a>
+  <a class="project-link archive-link" href={`${import.meta.env.BASE_URL}progetti/${project.slug}/`}>{detailLabel}<span class="visually-hidden">: {project.title}</span></a>
   <slot />
 </article>

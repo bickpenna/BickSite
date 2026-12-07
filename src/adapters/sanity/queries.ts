@@ -1,6 +1,7 @@
 // Explicit projections form the CMS boundary: no document metadata or unresolved references.
+const image = '{alt, caption, asset->{url}}';
 export const profileQuery = `*[_type == "portfolioProfile" && _id == "portfolioProfile"][0]{
-  firstName, lastName, nickname, headline, shortBio, fullBio,
+  firstName, lastName, nickname, headline, shortBio, fullBio, image${image},
   location{city, region, country}, contacts{email{value, isPublic}, phone{value, isPublic}},
   socials[]{platform, handle, url, featured}
 }`;
@@ -13,7 +14,6 @@ export const resumeQuery = `*[_type == "portfolioResume" && _id == "portfolioRes
   licenses[]{title, issuer, year, notes}
 }`;
 
-const image = '{alt, caption, asset->{url}}';
 const projectFields = `{
   id, title, "slug": slug.current, summary, description, role, year, featured, tags, stack,
   links{liveUrl, repoUrl, demoUrl},

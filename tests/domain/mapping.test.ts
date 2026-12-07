@@ -18,6 +18,17 @@ test('Sanity profile and resume mapping strips metadata at every level', () => {
   }
 });
 
+test('Sanity profile images resolve assets and omit deleted or unresolved references', () => {
+  assert.deepEqual(mapProfile({...minimalProfile,image:rawImage},policy),normalizeProfile({...minimalProfile,image},policy));
+  const expected=normalizeProfile(minimalProfile);
+  for (const absent of [null,undefined,{}, {asset:null},{asset:{_ref:'missing'}},{asset:{url:null}}]) {
+    assert.deepEqual(mapProfile({...minimalProfile,image:absent}),expected);
+  }
+  for (const invalid of [42,{asset:42},{asset:{url:image.url},alt:''},{asset:{url:'http://cdn.sanity.io/image.png'},alt:'Alt'}]) {
+    assert.throws(()=>mapProfile({...minimalProfile,image:invalid}),TypeError);
+  }
+});
+
 test('Sanity projects resolve images into plain URLs and keep business identity', () => {
   assert.deepEqual(mapProject(rawProject, policy), normalizeProject(project, policy));
   assert.equal(mapProject(rawProject, policy).id, 'independent-identity');

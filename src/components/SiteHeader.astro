@@ -1,19 +1,12 @@
 ---
 import PenDivider from './PenDivider.astro';
-interface Props { brand: string; navigation?: { projects: string; about: string; contact: string }; links?: readonly { label: string; href: string }[]; }
-const { brand, navigation, links } = Astro.props;
-const base = import.meta.env.BASE_URL;
-const projectsPath = `${base}progetti/`;
-const isProjectsPage = Astro.url.pathname.startsWith(projectsPath);
+interface Props { brand: string; links: readonly { label: string; href: string }[]; }
+const { brand, links } = Astro.props;
 ---
 <header class="site-header" id="inizio">
   <div class="container header-content">
     <a class="brand" href={import.meta.env.BASE_URL}>{brand}<span aria-hidden="true">*</span></a>
-    {links ? <nav aria-label="Navigazione principale">{links.map((link) => <a href={link.href} aria-current={Astro.url.pathname === link.href ? 'page' : undefined}>{link.label}</a>)}</nav> : navigation && <nav aria-label="Navigazione principale">
-      <a href={projectsPath} aria-current={Astro.url.pathname === projectsPath ? 'page' : undefined}>{navigation.projects}</a>
-      <a href={isProjectsPage ? `${base}#chi-sono` : '#chi-sono'}>{navigation.about}</a>
-      <a class="button button-small" href={isProjectsPage ? `${base}#contatti` : '#contatti'}>{navigation.contact}</a>
-    </nav>}
+    <nav aria-label="Navigazione principale">{links.map((link) => <a href={link.href} aria-current={Astro.url.pathname === link.href ? 'page' : undefined}>{link.label}</a>)}</nav>
   </div>
   <PenDivider />
 </header>

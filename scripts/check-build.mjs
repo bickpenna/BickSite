@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { load } from 'cheerio';
-import home from '../src/content/home.json' with { type: 'json' };
-import profile from '../src/content/profile.json' with { type: 'json' };
-import { readHome } from '../src/content/home.mjs';
 import config from '../astro.config.mjs';
 import { portfolioCopy } from '../src/config/portfolio.ts';
 
@@ -49,23 +46,13 @@ for (const [pathname, page] of pages) {
 
 const html = pages.get(`${config.base}/`);
 assert(html, 'Homepage mancante');
-const title = html('title').text();
-const description = html('meta[name=description]').attr('content');
-assert.equal(html('[data-home-description]').text(), description);
-if ((process.env.CONTENT_SOURCE ?? 'local') === 'local') {
-  const expected = readHome(home);
-  assert.equal(title, expected.title);
-  assert.equal(description, expected.description);
-  assert.equal(html('header .brand').text(), `${expected.displayName}*`);
-  assert.equal(html('footer .brand').text(), `${expected.displayName}*`);
-  assert.equal(html('.sketch-code').text(), `<${expected.displayName} />`);
-  assert.equal(html('main h1').text(), `${expected.presentation.headline}${expected.presentation.highlight}`);
-  assert.equal(html('.empty-projects h3').text(), expected.presentation.projects.emptyTitle);
-  assert.equal(html('.project-card').length, 0);
-  assert.equal(html('.contact-email').text(), profile.contactEmail);
-  assert.equal(html('.hero-image img').length, 0, 'Non è prevista un’immagine iniziale nei dati locali');
-}
+assert.equal(html('[data-home-description]').text(),html('meta[name=description]').attr('content'));
+assert.equal(html('.home-actions .button').attr('href'),`${config.base}/cv/`);
+assert.equal(html('a[href^="mailto:"], a[href^="tel:"]').length,0);
 if ((process.env.PORTFOLIO_SOURCE ?? 'local') === 'local') {
+  assert.equal(html('h1').text(),portfolioCopy.home.title);
+  assert.equal(html('.home-featured .project-card, .home-portrait').length,0);
+  assert.equal(html('.home-featured .empty-projects h3').text(),portfolioCopy.home.emptyTitle);
   const portfolio = pages.get(`${config.base}/progetti/`);
   assert.equal(portfolio('main h1').text(), 'Tutti i progetti.');
   assert.equal(portfolio('.empty-projects h2').text(), portfolioCopy.projects.emptyTitle);
@@ -75,4 +62,3 @@ if ((process.env.PORTFOLIO_SOURCE ?? 'local') === 'local') {
   assert.equal(resume('.empty-projects h2').text(), portfolioCopy.resume.emptyTitle);
 }
 for (const [pathname, page] of pages) assert.equal(page('.demo-notice').length, 0, `Contenuto dimostrativo nella build: ${pathname}`);
-assert.equal(html('.pen-sketch').length, 0, 'La penna predefinita deve essere rimossa');

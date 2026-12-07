@@ -3,7 +3,7 @@ import { paragraphsField, stringField, stringsField } from './objects';
 import { validateRequiredText, validateSlug, validateYear } from './validation';
 
 export const portfolioProject = defineType({
-  name: 'portfolioProject', title: 'Progetto · nuovo dominio', type: 'document',
+  name: 'portfolioProject', title: 'Progetto', type: 'document',
   fields: [
     { ...stringField('id', 'Identificatore stabile', true), description: 'Identità del progetto indipendente dal CMS. Deve essere univoca e restare stabile anche quando cambia lo slug.' },
     stringField('title', 'Titolo', true),

@@ -30,6 +30,7 @@ export function normalizeProfile(value: unknown, policy: ContentPolicy = default
     headline: text(entry.headline, 'headline'),
     shortBio: text(entry.shortBio, 'shortBio'),
     fullBio: texts(entry.fullBio, 'fullBio'),
+    ...optional('image', entry.image == null ? undefined : normalizeImage(entry.image, policy)),
     location: {
       city: text(location.city, 'location.city'),
       ...optional('region', optionalText(location.region, 'location.region')),

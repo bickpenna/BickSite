@@ -96,6 +96,18 @@ test('minimal projects omit optional values and supply collections and links', (
   }
 });
 
+test('illustrated project sections retain their order, paragraphs and images without CMS metadata', () => {
+  const section = {title: ' Content model ', paragraphs: [' First ', 'Second'], images: [image], _key: 'cms-key', _type: 'section'};
+  const result = normalizeProject({...minimalProject, story: [section, {title: 'Architecture'}]}, policy);
+  assert.deepEqual(result.story, [
+    {title: 'Content model', paragraphs: ['First', 'Second'], images: [{url: image.url, alt: 'Screenshot', caption: 'Caption'}]},
+    {title: 'Architecture', paragraphs: [], images: []},
+  ]);
+  assert.deepEqual(normalizeProject({...minimalProject, story: []}).story, []);
+  assert.equal(normalizeProject({...minimalProject, story: null}).story, undefined);
+  for (const story of [{}, [null], [{title: ''}], [{title: 'Title', paragraphs: [42]}], [{title: 'Title', images: [null]}]]) assert.throws(() => normalizeProject({...minimalProject, story}, policy), TypeError);
+});
+
 test('domain image validation is independent of the CMS and requires an explicit host policy', () => {
   const externalImage = { url: 'https://media.example.test/photo.png', alt: 'Photo' };
   const input = { ...minimalProject, gallery: [externalImage] };

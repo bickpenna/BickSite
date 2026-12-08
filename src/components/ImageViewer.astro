@@ -1,0 +1,20 @@
+---
+import { portfolioCopy } from '../config/portfolio';
+const copy = portfolioCopy.images;
+---
+<dialog class="image-viewer" data-image-viewer aria-labelledby="image-viewer-title" data-error-message={copy.error}>
+  <div class="image-viewer-toolbar">
+    <h2 id="image-viewer-title">{copy.title}</h2>
+    <div>
+      <button type="button" data-image-viewer-zoom data-zoom-label={copy.zoom} data-fit-label={copy.fit} aria-pressed="false">{copy.zoom}</button>
+      <button type="button" data-image-viewer-close autofocus>{copy.close}<span aria-hidden="true">×</span></button>
+    </div>
+  </div>
+  <div class="image-viewer-stage" data-image-viewer-stage></div>
+  <p class="image-viewer-error" data-image-viewer-error role="alert" hidden></p>
+  <p class="image-viewer-caption" data-image-viewer-caption></p>
+</dialog>
+<script>
+  import { initImageViewer } from '../scripts/image-viewer';
+  initImageViewer(document, window);
+</script>

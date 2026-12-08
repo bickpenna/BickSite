@@ -16,6 +16,7 @@ export const resumeQuery = `*[_type == "portfolioResume" && _id == "portfolioRes
 
 const projectFields = `{
   id, title, "slug": slug.current, summary, description, role, year, featured, tags, stack,
+  story[]{title, paragraphs, images[]${image}},
   links{liveUrl, repoUrl, demoUrl},
   redesignComparison{beforeImage${image}, afterImage${image}}, gallery[]${image}
 }`;

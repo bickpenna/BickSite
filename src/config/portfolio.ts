@@ -4,6 +4,7 @@ export const portfolioCopy = {
   demo: 'Anteprima con dati dimostrativi. Progetti, persone ed esperienze sono esempi.',
   draftPreview: 'Anteprima locale con contenuti in bozza. Le modifiche non sono pubblicate.',
   footer: { description: 'Idee, percorsi e cose costruite. Un appunto alla volta.', backToTop: 'Torna all’inizio' },
+  images: { open: 'Apri immagine', title: 'Immagine ingrandita', close: 'Chiudi', zoom: 'Ingrandisci', fit: 'Adatta alla finestra', error: 'Non riesco a caricare l’immagine. Puoi chiudere questa finestra e riprovare.' },
   home: {
     title: 'Il mio spazio', eyebrow: 'QUALCOSA SU DI ME', greeting: 'Ciao, sono',
     introduction: 'Sviluppo web, progetti e appunti del mio percorso.',
@@ -20,6 +21,8 @@ export const portfolioCopy = {
     emptyTitle: 'Il prossimo appunto è ancora da scrivere.', emptyDescription: 'I progetti arriveranno qui, con il loro percorso dall’idea al risultato.',
     back: 'Tutti i progetti', description: 'Il progetto', stack: 'Gli strumenti', role: 'Il mio contributo',
     gallery: 'Dentro il progetto', comparison: 'Prima e dopo', before: 'Prima', after: 'Dopo',
+    overviewEyebrow: 'DIETRO IL PROGETTO', comparisonEyebrow: 'IL CAMBIAMENTO', galleryEyebrow: 'GUARDA DA VICINO',
+    technicalDetails: 'Strumenti e dettagli', designChoices: 'Le scelte progettuali', readStory: 'Leggi il racconto completo', year: 'Anno', pageIndex: 'In questa pagina',
     live: 'Visita il sito', repository: 'Apri il repository', demo: 'Apri la demo',
     illustration: 'Schema illustrativo',
     closing: 'Dietro ogni progetto c’è un percorso.', resumeLink: 'Leggi il mio CV',

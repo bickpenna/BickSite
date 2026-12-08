@@ -155,3 +155,18 @@ test('SanityAdapter snapshots URL policy to prevent changes after construction',
   mutablePolicy.imageHosts = [];
   assert.deepEqual(await adapter.getProjects(), [normalizeProject(project, policy)]);
 });
+
+test('illustrated story sections obey the same repository contract and isolate returned snapshots', async () => {
+  const story = [{title: 'The interface', paragraphs: ['A design choice'], images: [image]}];
+  const normalized = normalizeProject({...minimalProject, story}, policy);
+  const offline: PortfolioRepository = new InMemoryAdapter({projects: [normalized]}, policy);
+  const online: PortfolioRepository = new SanityAdapter({async fetch() {return [{...minimalProject, story: [{...story[0], images: [rawImage]}]}];}}, policy);
+  for (const repository of [offline, online]) {
+    const first = await repository.getProjects();
+    assert.deepEqual(first[0]?.story, normalized.story);
+    first[0]!.story![0]!.paragraphs[0] = 'Changed locally';
+    first[0]!.story![0]!.images[0]!.alt = 'Changed alt';
+    const second = await repository.getProjects();
+    assert.deepEqual(second[0]?.story, normalized.story);
+  }
+});

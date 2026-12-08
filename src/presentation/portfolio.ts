@@ -13,7 +13,7 @@ export function toDisplayImage(image: PortfolioImage): DisplayImage {
 
 export function toProjectCard(project: Project): ProjectCardModel {
   return {
-    title: project.title, slug: project.slug, summary: project.summary, technologies: project.stack,
+    title: project.title, slug: project.slug, summary: project.summary, technologies: project.stack.slice(0, 3),
     ...(project.role ? { role: project.role } : {}), ...(project.year ? { year: project.year } : {}),
     tags: project.tags, featured: project.featured,
     ...(project.gallery[0] ? { image: toDisplayImage(project.gallery[0]) } : {}),

@@ -56,6 +56,19 @@ test('missing images, deleted assets and unresolved image references are omitted
   assert.deepEqual(mapProject({ ...minimalProject, redesignComparison: { beforeImage: rawImage } }).redesignComparison, { beforeImage: { url: image.url, alt: 'Screenshot', caption: 'Caption' } });
 });
 
+test('illustrated sections resolve their own images and keep explanatory text independent of the gallery', () => {
+  const value = {...minimalProject, story: [{_key: 'one', title: 'The form', paragraphs: ['Why this choice'], images: [null, rawImage, {asset: {_ref: 'missing'}}]}, {title: 'Architecture'}]};
+  const result = mapProject(value, policy);
+  assert.deepEqual(result.story, [
+    {title: 'The form', paragraphs: ['Why this choice'], images: [{url: image.url, alt: 'Screenshot', caption: 'Caption'}]},
+    {title: 'Architecture', paragraphs: [], images: []},
+  ]);
+  assert.deepEqual(result.gallery, []);
+  assert.equal(mapProject({...minimalProject, story: null}).story, undefined);
+  assert.deepEqual(mapProject({...minimalProject, story: []}).story, []);
+  for (const story of [{}, [null], [{title: 'Text', images: {}}], [{title: 'Text', images: [42]}]]) assert.throws(() => mapProject({...minimalProject, story}, policy), TypeError);
+});
+
 test('present but invalid assets reject content instead of creating broken images', () => {
   for (const invalid of [42, [], { asset: 42 }, { asset: { url: 'http://cdn.sanity.io/image.png' }, alt: 'Alt' }, { asset: { url: image.url } }, { ...rawImage, alt: '' }, { ...rawImage, caption: 42 }]) assert.throws(() => mapImage(invalid), TypeError);
   for (const invalid of [null, [], {}, { ...minimalProject, gallery: {} }, { ...minimalProject, gallery: [42] }, { ...minimalProject, redesignComparison: [] }, { ...minimalProject, slug: { current: 'project' } }]) assert.throws(() => mapProject(invalid), TypeError);

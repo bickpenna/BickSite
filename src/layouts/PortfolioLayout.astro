@@ -1,6 +1,7 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import ImageViewer from '../components/ImageViewer.astro';
 import { portfolioCopy } from '../config/portfolio';
 import '../styles/global.css';
 import '../styles/portfolio.css';
@@ -28,5 +29,6 @@ const links = [
     {previewNotice && <aside class="demo-notice"><div class="container">{previewNotice}</div></aside>}
     <main class="container" id="contenuto" tabindex="-1"><slot /></main>
     <SiteFooter brand={portfolioCopy.brand} content={portfolioCopy.footer} />
+    <ImageViewer />
   </body>
 </html>

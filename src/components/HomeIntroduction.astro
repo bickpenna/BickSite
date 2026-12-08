@@ -17,7 +17,7 @@ const base = import.meta.env.BASE_URL;
   </div>
   {profile?.image && <figure class="home-portrait">
     <span class="paper-tape" aria-hidden="true"></span>
-    <div class="home-image-frame"><ContentImage image={toDisplayImage(profile.image)} sizes="(max-width: 48rem) 90vw, 40vw" eager /></div>
+    <div class="home-image-frame"><ContentImage image={toDisplayImage(profile.image)} sizes="(max-width: 48rem) 90vw, 40vw" eager caption={profile.image.caption} /></div>
     {profile.image.caption && <figcaption>{profile.image.caption}</figcaption>}
   </figure>}
 </section>

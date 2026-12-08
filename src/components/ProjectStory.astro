@@ -1,0 +1,30 @@
+---
+import type { Project, ProjectStorySection } from '../domain/models';
+import PortfolioFigure from './PortfolioFigure.astro';
+import { portfolioCopy } from '../config/portfolio';
+interface Props { sections: ProjectStorySection[]; comparison?: Project['redesignComparison']; }
+const { sections, comparison } = Astro.props;
+const copy = portfolioCopy.projects;
+---
+<div id="project-story" class="case-story">
+  {sections.map((section, index) => <>
+    <section class:list={['case-chapter', index % 2 === 0 ? 'chapter-green' : 'chapter-red', { 'with-media': section.images.length > 0, 'chapter-wide': index % 3 === 1 || section.images.length > 1, 'chapter-image-left': index % 2 === 0 }]} aria-labelledby={`case-chapter-${index}`}>
+      <header class="case-chapter-heading">
+        <p class="eyebrow">{String(index + 1).padStart(2, '0')}</p>
+        <h2 id={`case-chapter-${index}`}>{section.title}</h2>
+      </header>
+      <div class="case-chapter-text">
+        {section.paragraphs[0] && <p class="case-chapter-lead">{section.paragraphs[0]}</p>}
+        {section.images.length > 0 && <div class="case-chapter-images">{section.images.map((image) => <PortfolioFigure image={image} sizes="(max-width: 48rem) 100vw, 70vw" />)}</div>}
+        {section.paragraphs.slice(1).map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </section>
+    {index === 0 && comparison && <section id="project-comparison" class="project-comparison" aria-labelledby="comparison-title">
+      <header class="project-section-heading"><p class="eyebrow green">{copy.comparisonEyebrow}</p><h2 id="comparison-title">{copy.comparison}</h2></header>
+      <div class="project-comparison-grid">
+        {comparison.beforeImage && <PortfolioFigure image={comparison.beforeImage} label={copy.before} />}
+        {comparison.afterImage && <PortfolioFigure image={comparison.afterImage} label={copy.after} />}
+      </div>
+    </section>}
+  </>)}
+</div>

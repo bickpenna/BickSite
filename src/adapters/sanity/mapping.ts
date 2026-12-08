@@ -1,6 +1,6 @@
-import type { PortfolioImage, Project } from '../../domain/models.ts';
-import { normalizeImage, normalizeProfile, normalizeProject, normalizeProjects, normalizeResume } from '../../domain/normalize.ts';
-import { record } from '../../domain/validation.ts';
+import type { PortfolioImage, Project, ProjectStorySection } from '../../domain/models.ts';
+import { normalizeImage, normalizeProfile, normalizeProject, normalizeProjects, normalizeProjectStorySection, normalizeResume } from '../../domain/normalize.ts';
+import { list, record } from '../../domain/validation.ts';
 import type { ContentPolicy } from '../../domain/validation.ts';
 import { defaultSanityPolicy } from './policy.ts';
 
@@ -25,6 +25,14 @@ export function mapImage(value: unknown, policy: ContentPolicy = defaultSanityPo
   return normalizeImage({ url: asset.url, alt: image.alt, caption: image.caption }, policy);
 }
 
+export function mapProjectStorySection(value: unknown, policy: ContentPolicy = defaultSanityPolicy): ProjectStorySection {
+  const entry = record(value, 'project.story.section');
+  return normalizeProjectStorySection({
+    ...entry,
+    images: list(entry.images, 'project.story.images').map((item) => mapImage(item, policy)).filter((item) => item !== undefined),
+  }, policy);
+}
+
 export function mapProject(value: unknown, policy: ContentPolicy = defaultSanityPolicy): Project {
   const entry = record(value, 'project');
   const comparison = entry.redesignComparison == null ? {} : record(entry.redesignComparison, 'redesignComparison');
@@ -33,6 +41,7 @@ export function mapProject(value: unknown, policy: ContentPolicy = defaultSanity
   // Do not spread entry into the result: only the domain normalizer creates public fields.
   const normalized = {
     ...entry,
+    story: entry.story == null ? undefined : list(entry.story, 'project.story').map((section) => mapProjectStorySection(section, policy)),
     redesignComparison: {
       beforeImage: mapImage(comparison.beforeImage, policy),
       afterImage: mapImage(comparison.afterImage, policy),

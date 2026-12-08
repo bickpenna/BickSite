@@ -81,6 +81,12 @@ export interface PortfolioImage {
   caption?: string;
 }
 
+export interface ProjectStorySection {
+  title: string;
+  paragraphs: string[];
+  images: PortfolioImage[];
+}
+
 export interface Project {
   /** Stable business identifier, independent of CMS document identifiers and slug. */
   id: string;
@@ -88,6 +94,7 @@ export interface Project {
   slug: string;
   summary: string;
   description?: string[];
+  story?: ProjectStorySection[];
   role?: string;
   year?: string;
   featured: boolean;

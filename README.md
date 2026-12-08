@@ -23,6 +23,8 @@ Per l’anteprima reale usare `PORTFOLIO_SOURCE=sanity`, `PORTFOLIO_DEMO=false`,
 
 Lo Studio usa un pacchetto separato: `npm --prefix studio ci --ignore-scripts`, copiare `studio/.env.example` in `studio/.env`, compilare `SANITY_STUDIO_PROJECT_ID` e `SANITY_STUDIO_DATASET`, quindi `npm --prefix studio run dev`. Configurare l’origine locale fra le origini CORS del progetto. Le variabili `SANITY_STUDIO_` sono pubbliche: non inserirvi token.
 
+Lo [Studio online](https://bicksite.sanity.studio/) è collegato allo stesso progetto e richiede un account Sanity autorizzato; il servizio reindirizza al Dashboard. Non richiede un server locale avviato.
+
 Il progetto dedicato è **BickSite**, Project ID `6u44a4wq`, dataset pubblico `production`. Il pannello contiene:
 
 - **Profilo e homepage**: nome, bio breve condivisa con il CV e **Immagine della homepage**. L’immagine è facoltativa; quando selezionata richiede testo alternativo e può avere una didascalia. Senza immagine non viene mostrato un sostituto fittizio.
@@ -31,7 +33,11 @@ Il progetto dedicato è **BickSite**, Project ID `6u44a4wq`, dataset pubblico `p
 
 Le immagini sono risolte dall’adapter in URL HTTPS del CDN Sanity, testo alternativo e didascalia. Le pagine non leggono riferimenti o metadati CMS. La homepage usa soltanto la bio breve, senza duplicare il curriculum o i recapiti. Email e telefono sono facoltativi e il profilo attuale li omette interamente; `isPublic` governa solo la visualizzazione di un recapito presente, non l’accesso al dataset pubblico.
 
-L’archivio non include ricerca o filtri. I dettagli mostrano i campi disponibili e il ritorno all’elenco, senza progetti suggeriti. Il CV stampa tramite il browser o salva in PDF con stili dedicati. I documenti dei vecchi tipi restano nel dataset, ma non sono letti dalle pagine né esposti nello Studio corrente. Non sono previste conversioni o retrocompatibilità.
+L’archivio non include ricerca o filtri. Le schede condivise con la homepage mostrano la prima immagine della galleria e al massimo tre tecnologie. Il dettaglio presenta una copertina grande, il confronto prima/dopo e un racconto illustrato: ogni sezione inserisce le schermate pertinenti fra i paragrafi. Il testo è scuro, i titoli alternano verde e rosso; su desktop le immagini si alternano a tutta larghezza o con testo che scorre intorno, su mobile seguono l’ordine di lettura. I progetti senza sezioni usano descrizione semplice e galleria. Il componente immagini condiviso apre tutte le foto in un solo visualizzatore sopra la pagina, con zoom, chiusura tramite pulsante/Esc/sfondo e ripristino di posizione e focus. Lo stack completo resta nella sezione espandibile «Strumenti e dettagli». Il primo elemento della galleria è la copertina e non viene ripetuto nella sezione delle schermate. Senza immagini rimane l’illustrazione; i campi assenti non generano sezioni o ancore vuote. Il ritorno all’elenco resta disponibile, senza progetti suggeriti.
+
+Nel pannello Progetti, il campo «Racconto illustrato» contiene sezioni riordinabili con titolo, testo e immagini. Il racconto resta interamente nel CMS e le immagini possono accompagnare le scelte che illustrano. Inserire alt e didascalia, scegliere la copertina come primo elemento della galleria e le due immagini del confronto. Il riepilogo serve anche alle schede e ai metadati. Anteprima e pubblicazione rimangono passaggi distinti; modificare lo schema richiede anche aggiornare lo Studio.
+
+Il CV stampa tramite il browser o salva in PDF con stili dedicati. I documenti dei vecchi tipi restano nel dataset, ma non sono letti dalle pagine né esposti nello Studio corrente. Non sono previste conversioni o retrocompatibilità.
 
 La homepage è approvata. I test verificano bio breve, selezione featured e ordine editoriale, immagine opzionale, alt/didascalia, riferimenti non risolti, URL invalidi, metadati, stati vuoti ed errori. Le prove browser comprendono la home reale senza immagine e una build controllata con immagine caricata a 320/390/768/1440px, tastiera, focus e collegamenti. Non costituiscono una certificazione completa WCAG o cross-browser, né un caricamento reale di un’immagine nello Studio.
 
@@ -82,6 +88,6 @@ Aprire branch da `develop` aggiornato e PR verso `develop`, integrate con squash
 
 Il workflow `Verifica e pubblicazione` verifica PR e push a `develop`/`main`. Solo su `main` distribuisce l’artefatto verificato dopo i job frontend, Studio e Sonar. Verificare **Pubblica su Pages** in Actions e il deployment `github-pages`; URL previsto [bickpenna.github.io/BickSite](https://bickpenna.github.io/BickSite/).
 
-Contenuti Sanity e codice hanno cicli distinti: salvare una bozza non pubblica, pubblicare un documento non avvia automaticamente Pages. La build in CI legge i documenti pubblicati del dataset configurato; i push su `main` distribuiscono l’output su Pages. Per aggiornamenti solo editoriali, pubblicare nello Studio e avviare manualmente il workflow su `main`. Hosting Studio, anteprima remota e trigger automatico dal CMS restano separati. I segreti non entrano nell’artefatto statico.
+Contenuti Sanity e codice hanno cicli distinti: salvare una bozza non pubblica, pubblicare un documento non avvia automaticamente Pages. La build in CI legge i documenti pubblicati del dataset configurato; i push su `main` distribuiscono l’output su Pages. Per aggiornamenti solo editoriali, pubblicare nello Studio e avviare manualmente il workflow su `main`. Lo Studio è ospitato su Sanity; anteprima remota e trigger automatico dal CMS restano separati. I segreti non entrano nell’artefatto statico.
 
 Permanent Marker, Truculenta e Spline Sans Mono sono serviti localmente, con licenze incluse in `public/fonts/`.

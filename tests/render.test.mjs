@@ -130,10 +130,22 @@ test('il dettaglio espone racconto, link reali, immagini e confronto, con escapi
   assert.equal(html('.project-destinations a').length, 3);
   assert.equal(html('img').length, 4);
   assert.equal(html('img').first().attr('alt'), image.alt);
-  assert.equal(html('img').first().attr('loading'), 'lazy');
+  assert.equal(html('img').first().attr('loading'), 'eager');
+  assert.equal(html('img').first().attr('fetchpriority'), 'high');
   assert.equal(html('.project-comparison figure').length, 2);
   assert.equal(html('.project-gallery figure').length, 1);
-  assert.deepEqual(html('.project-facts .tags li').toArray().map(element => html(element).text()), project.stack);
+  assert.deepEqual(html('.project-tools .tags li').toArray().map(element => html(element).text()), project.stack);
+  assert.equal(html('.project-tools[open], .project-story-details[open]').length, 0);
+  assert.equal(html('.project-longform p').length, project.description.length);
+  assert.equal(html('[data-image-viewer]').length, 1);
+  assert.equal(html('[data-image-viewer-close]').text().includes(portfolioCopy.images.close), true);
+  assert.equal(html('.project-facts dt').first().text(), portfolioCopy.projects.role);
+  assert.equal(html('.project-cover .project-drawing').length, 0);
+  assert.equal(html('main [data-image-zoom][aria-haspopup="dialog"]').length, 4);
+  assert.equal(html('.portfolio-image-link').first().attr('href'), image.url);
+  assert.equal(html('.portfolio-image-link').first().attr('aria-label'), `${portfolioCopy.images.open}: ${image.alt}`);
+  assert.equal(html('.project-gallery img').first().attr('loading'), 'lazy');
+  for (const anchor of html('.project-index a').toArray()) assert.equal(html(html(anchor).attr('href')).length, 1);
   const projectLinks = html('a[href]').toArray().map(element => html(element).attr('href')).filter(href => href.startsWith(`${config.base}/progetti/`));
   assert(projectLinks.every(href => href === `${config.base}/progetti/`));
 });
@@ -148,6 +160,44 @@ test('l’archivio vuoto non genera percorsi e il dettaglio essenziale omette i 
   assert.equal(detail('h1').text(), project.title);
   assert.equal(detail('.project-facts, .project-gallery, .project-comparison, .project-destinations, img').length, 0);
   assert.equal(detail('.project-drawing').length, 1);
+  assert.equal(detail('.project-tools, .project-index').length, 0);
+});
+
+test('il dettaglio con una sola immagine o un confronto parziale non duplica la copertina', async () => {
+  const image = {url: 'https://cdn.sanity.io/images/bicktest/production/demo-800x600.png', alt: 'Una schermata'};
+  const project = {...portfolioDemo.projects[0], description: [], gallery: [image], redesignComparison: {beforeImage: image}, stack: [], role: undefined, year: undefined};
+  const detail = await render({portfolio: {projects: [project]}}, {page: ProjectPage, path: `/progetti/${project.slug}/`});
+  assert.equal(detail('.project-cover img').length, 1);
+  assert.equal(detail('.project-comparison img').length, 1);
+  assert.equal(detail('.project-comparison figcaption').text(), portfolioCopy.projects.before);
+  assert.equal(detail('.project-gallery, .project-overview, .project-tools, .project-facts, .project-index').length, 0);
+  assert.equal(detail('.portfolio-image-link').length, 2);
+});
+
+test('il racconto illustrato inserisce le immagini nel testo conservando ordine e contenuti', async () => {
+  const image = {url: 'https://cdn.sanity.io/images/bicktest/production/demo-800x600.png', alt: 'Il modulo', caption: 'La richiesta si adatta al percorso'};
+  const project = {...portfolioDemo.projects[0], description: ['Testo alternativo'], gallery: [image, image], story: [
+    {title: 'Contesto <script>', paragraphs: ['Obiettivo <b>letterale</b>', 'Una scelta motivata'], images: []},
+    {title: 'Il modulo', paragraphs: ['Campi diversi per ogni richiesta', 'La schermata illustra la scelta', 'Il racconto prosegue dopo la foto'], images: [image]},
+  ], redesignComparison: {beforeImage: image, afterImage: image}};
+  const html = await render({portfolio: {projects: [project]}}, {page: ProjectPage, path: `/progetti/${project.slug}/`});
+  assert.equal(html('.case-chapter').length, 2);
+  assert.equal(html('.case-chapter').first().find('h2').text(), 'Contesto <script>');
+  assert.equal(html('.case-chapter').first().find('img').length, 0);
+  assert.equal(html('.case-chapter').last().find('img').attr('alt'), image.alt);
+  assert.equal(html('.case-chapter').last().find('figcaption').text(), image.caption);
+  assert.deepEqual(html('.case-chapter-text p').map((_, p) => html(p).text()).get(), [
+    'Obiettivo <b>letterale</b>', 'Una scelta motivata', 'Campi diversi per ogni richiesta',
+    'La schermata illustra la scelta', 'Il racconto prosegue dopo la foto',
+  ]);
+  const flow = html('.case-chapter').last().find('.case-chapter-text').children();
+  assert.equal(flow.eq(0).text(), 'Campi diversi per ogni richiesta');
+  assert.equal(flow.eq(1).find('img').attr('alt'), image.alt);
+  assert.equal(flow.eq(2).text(), 'La schermata illustra la scelta');
+  assert.equal(flow.eq(3).text(), 'Il racconto prosegue dopo la foto');
+  assert.equal(html('.project-gallery, .project-story-details, main script, main b').length, 0);
+  assert.equal(html('.project-comparison figure').length, 2);
+  assert.equal(html('.project-index a[href="#project-story"]').length, 1);
 });
 
 test('un progetto mancante o uno slug non valido restituisce 404 e il dettaglio rilegge le modifiche', async () => {

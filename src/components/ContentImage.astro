@@ -1,7 +1,11 @@
 ---
 import type { DisplayImage } from '../presentation/portfolio';
-interface Props { image: DisplayImage; sizes: string; eager?: boolean; }
-const { image, sizes, eager = false } = Astro.props;
+import { portfolioCopy } from '../config/portfolio';
+interface Props { image: DisplayImage; sizes: string; eager?: boolean; fullSize?: boolean; caption?: string; }
+const { image, sizes, eager = false, fullSize = false, caption } = Astro.props;
 ---
-<img src={image.src} srcset={image.srcSet} sizes={sizes} width={image.width} height={image.height} alt={image.alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />
-<style>img { display: block; width: 100%; height: auto; max-height: 22rem; object-fit: contain; }</style>
+<a class="portfolio-image-link image-zoom" href={image.src} data-image-zoom data-image-caption={caption} aria-haspopup="dialog" aria-label={`${portfolioCopy.images.open}: ${image.alt}`}>
+  <img class:list={{ 'full-size': fullSize }} src={image.src} srcset={image.srcSet} sizes={sizes} width={image.width} height={image.height} alt={image.alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />
+  <span class="image-open-label" aria-hidden="true">{portfolioCopy.images.open}<span>↗</span></span>
+</a>
+<style>.image-zoom { width: 100%; } img { display: block; width: 100%; height: auto; max-height: 22rem; object-fit: contain; } img.full-size { max-height: none; }</style>

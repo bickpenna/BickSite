@@ -28,3 +28,10 @@ test('le props della scheda conservano solo i dati utili alla presentazione', ()
   assert.equal('id' in card, false);
   assert.deepEqual(toDisplayImage(image), { src: image.url, alt: image.alt });
 });
+
+test('le schede mostrano tre tecnologie e conservano lo stack completo nel progetto', () => {
+  const project = { id: 'one', title: 'Un progetto', slug: 'un-progetto', summary: 'Riepilogo', featured: false, tags: [], stack: ['Astro', 'TypeScript', 'Sanity', 'GROQ', 'React'], links: {}, gallery: [] };
+  const card = toProjectCard(project);
+  assert.deepEqual(card.technologies, ['Astro', 'TypeScript', 'Sanity']);
+  assert.deepEqual(project.stack, ['Astro', 'TypeScript', 'Sanity', 'GROQ', 'React']);
+});

@@ -2,7 +2,10 @@
 import type { PortfolioImage } from '../domain/models';
 import ContentImage from './ContentImage.astro';
 import { toDisplayImage } from '../presentation/portfolio';
-interface Props { image: PortfolioImage; label?: string; }
-const { image, label } = Astro.props;
+interface Props { image: PortfolioImage; label?: string; eager?: boolean; sizes?: string; }
+const { image, label, eager = false, sizes = '(max-width: 48rem) 100vw, 50vw' } = Astro.props;
 ---
-<figure class="portfolio-figure"><ContentImage image={toDisplayImage(image)} sizes="(max-width: 48rem) 100vw, 60vw" />{(label || image.caption) && <figcaption>{label && <strong>{label}</strong>}{image.caption && <span>{image.caption}</span>}</figcaption>}</figure>
+<figure class="portfolio-figure">
+  <ContentImage image={toDisplayImage(image)} sizes={sizes} eager={eager} fullSize caption={image.caption} />
+  {(label || image.caption) && <figcaption>{label && <strong>{label}</strong>}{image.caption && <span>{image.caption}</span>}</figcaption>}
+</figure>

@@ -1,4 +1,4 @@
-import type { Contact, Education, Experience, Language, License, PortfolioImage, Profile, Project, Resume, SkillGroup, Social } from './models.ts';
+import type { Contact, Education, Experience, Language, License, PortfolioImage, Profile, Project, ProjectStorySection, Resume, SkillGroup, Social } from './models.ts';
 import { boolean, defaultContentPolicy, httpsUrl, list, optional, optionalBoolean, optionalText, optionalUrl, period, record, slug, text, texts, year } from './validation.ts';
 import type { ContentPolicy } from './validation.ts';
 
@@ -121,6 +121,15 @@ export function normalizeImage(value: unknown, policy: ContentPolicy): Portfolio
   };
 }
 
+export function normalizeProjectStorySection(value: unknown, policy: ContentPolicy): ProjectStorySection {
+  const entry = record(value, 'project.story.section');
+  return {
+    title: text(entry.title, 'project.story.title'),
+    paragraphs: texts(entry.paragraphs, 'project.story.paragraphs'),
+    images: list(entry.images, 'project.story.images').map((image) => normalizeImage(image, policy)),
+  };
+}
+
 export function normalizeProject(value: unknown, policy: ContentPolicy = defaultContentPolicy): Project {
   const entry = record(value, 'project');
   const links = entry.links == null ? {} : record(entry.links, 'links');
@@ -133,6 +142,7 @@ export function normalizeProject(value: unknown, policy: ContentPolicy = default
     slug: slug(entry.slug),
     summary: text(entry.summary, 'project.summary'),
     ...optional('description', entry.description == null ? undefined : texts(entry.description, 'description')),
+    ...optional('story', entry.story == null ? undefined : list(entry.story, 'project.story').map((section) => normalizeProjectStorySection(section, policy))),
     ...optional('role', optionalText(entry.role, 'project.role')),
     ...optional('year', year(entry.year, 'project.year')),
     featured: boolean(entry.featured, 'project.featured'),

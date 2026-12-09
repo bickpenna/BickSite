@@ -1,0 +1,42 @@
+---
+import type { Profile, Resume } from '../domain/models';
+import ResumeTimeline from './ResumeTimeline.astro';
+import ResumeEducation from './ResumeEducation.astro';
+import ResumeLicenses from './ResumeLicenses.astro';
+import ResumeSidebar from './ResumeSidebar.astro';
+import { portfolioCopy } from '../config/portfolio';
+interface Props { profile: Profile | null; resume: Resume | null; }
+const { profile, resume } = Astro.props;
+const copy = portfolioCopy.resume;
+const name = profile ? `${profile.firstName} ${profile.lastName}` : 'Curriculum vitae';
+const publicEmail = profile?.contacts.email?.isPublic ? profile.contacts.email.value : undefined;
+const publicPhone = profile?.contacts.phone?.isPublic ? profile.contacts.phone.value : undefined;
+const website = new URL(import.meta.env.BASE_URL, Astro.site);
+---
+<article class="resume-document" data-resume-document data-document-title={`${name} - Curriculum vitae`} aria-label={`Curriculum vitae${profile ? ` di ${name}` : ''}`}>
+  <header class="resume-document-header">
+    <p class="resume-document-label">Curriculum vitae</p>
+    <p class="resume-document-name">{name}</p>
+    {profile && <>
+      <p class="resume-document-headline">{profile.headline}</p>
+      <p class="resume-document-location">{[profile.location.city, profile.location.region, profile.location.country].filter(Boolean).join(' · ')}</p>
+    </>}
+    <ul class="resume-document-contacts" role="list">
+      {publicEmail && <li><a href={`mailto:${encodeURIComponent(publicEmail)}`}>{publicEmail}</a></li>}
+      {publicPhone && <li><a href={`tel:${publicPhone.replace(/[^+\d]/g, '')}`}>{publicPhone}</a></li>}
+      <li><a href={website.href}>{website.host}{website.pathname.replace(/\/$/, '')}</a></li>
+      {profile?.socials.map(social => <li><a href={social.url}>{social.platform}: {social.url.replace(/^https:\/\/(?:www\.)?/, '').replace(/\/$/, '')}</a></li>)}
+    </ul>
+  </header>
+  {profile && <section class="resume-document-profile" aria-labelledby="document-profile-title">
+    <h2 id="document-profile-title">Profilo</h2>
+    <p>{profile.shortBio}</p>
+  </section>}
+  {resume && <>
+    <ResumeTimeline id="document-esperienze" title={resume.workTitle ?? copy.work} items={resume.work} />
+    <ResumeTimeline id="document-volontariato" title={resume.volunteerTitle ?? copy.volunteer} items={resume.volunteer} />
+    <ResumeEducation id="document-formazione" items={resume.education} />
+    <ResumeLicenses id="document-certificazioni" items={resume.licenses} />
+    <ResumeSidebar profile={null} resume={resume} idPrefix="document-" />
+  </>}
+</article>

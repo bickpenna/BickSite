@@ -1,0 +1,19 @@
+/* The ruler and zero-sized inline probes measure CSS pixels and font baselines. */
+.paper-grid-ruler { position: absolute; top: 0; left: 0; width: 0; height: var(--paper-step); visibility: hidden; pointer-events: none; }
+.paper-grid-probe { display: inline-block; width: 0; height: 0; padding: 0; margin: 0; border: 0; font-size: 0; line-height: 0; vertical-align: baseline; }
+
+@media screen {
+  [data-paper-text] {
+    line-height: var(--paper-leading) !important;
+    /* Reserve the whole adjustment so shifting ink cannot overlap the next block. */
+    padding-bottom: calc(var(--paper-padding-end) + var(--paper-step)) !important;
+    translate: 0 var(--paper-shift, 0px);
+  }
+  a.text-link[data-paper-text] { display: inline-block; }
+  .archive-note[data-paper-text] { transform: none; }
+}
+
+@media print {
+  html { background: white; }
+  .paper-grid-ruler, .paper-grid-probe { display: none; }
+}

@@ -5,6 +5,7 @@
 
 :root {
   --paper: #fff; --grid: #e2e8f0; --ink-black: #111827; --ink-blue: #1d4ed8; --ink-red: #dc2626; --ink-green: #15803d;
+  --paper-step: 1rem;
   --highlight-yellow: #fef08a; --highlight-green: #bbf7d0; --highlight-pink: #fbcfe8; --highlight-blue: #bae6fd;
   --font-display: "Permanent Marker", cursive; --font-body: "Truculenta", sans-serif; --font-label: "Spline Sans Mono", monospace;
   --space-xs: .25rem; --space-sm: .5rem; --space-md: 1rem; --space-lg: 1.5rem; --space-xl: 2rem; --space-section: 5rem;
@@ -12,8 +13,8 @@
   --border-organic: 14px 5px 16px 6px / 6px 16px 5px 14px; --shadow-paper: 4px 4px 0 var(--ink-black); --shadow-button: 3px 3px 0 var(--ink-black);
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 8rem; }
-body { margin: 0; color: var(--ink-black); background-color: var(--paper); background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px); background-size: 24px 24px; font: 1.25rem/1.5 var(--font-body); }
+html { scroll-padding-top: 8rem; background-color: var(--paper); background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px); background-size: var(--paper-step) var(--paper-step); }
+body { margin: 0; color: var(--ink-black); font: 1.25rem/1.5 var(--font-body); }
 a { color: var(--ink-blue); text-underline-offset: .3em; }
 a:hover { color: var(--ink-black); }
 a, summary { -webkit-tap-highlight-color: var(--highlight-yellow); }

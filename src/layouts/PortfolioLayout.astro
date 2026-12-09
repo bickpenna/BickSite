@@ -10,6 +10,7 @@ import type { SiteSettings } from '../domain/models';
 import '../styles/global.css';
 import '../styles/portfolio.css';
 import '../styles/links.css';
+import '../styles/paper-grid.css';
 interface Props { title: string; description: string; demo?: boolean; draftPreview?: boolean; noindex?: boolean; errorPage?: boolean; siteSettings?: SiteSettings | null; }
 const { title, description, demo = false, draftPreview = false, noindex = false, errorPage = false, siteSettings: suppliedSettings } = Astro.props;
 const settings = suppliedSettings === undefined ? await (await getPortfolioRepository()).getSiteSettings() : suppliedSettings;
@@ -58,5 +59,10 @@ const links = [
     <main class="container" id="contenuto" tabindex="-1"><slot /></main>
     <SiteFooter brand={portfolioCopy.brand} content={portfolioCopy.footer} />
     <ImageViewer />
+    <script>
+      import { initPaperGrid } from '../scripts/paper-grid';
+      const dispose = initPaperGrid(document, window);
+      if (import.meta.hot) import.meta.hot.dispose(dispose);
+    </script>
   </body>
 </html>

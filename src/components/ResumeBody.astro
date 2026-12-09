@@ -1,9 +1,10 @@
 ---
 import type { Profile, Resume } from '../domain/models';
 import ResumeTimeline from './ResumeTimeline.astro';
+import ResumeEducation from './ResumeEducation.astro';
+import ResumeLicenses from './ResumeLicenses.astro';
 import SectionLink from './SectionLink.astro';
 import { portfolioCopy } from '../config/portfolio';
-import { formatPeriod } from '../presentation/portfolio';
 interface Props { profile: Profile | null; resume: Resume | null; }
 const { profile, resume } = Astro.props;
 const copy = portfolioCopy.resume;
@@ -20,7 +21,7 @@ const sections = [
   {resume && <>
     <ResumeTimeline id="esperienze" title={resume.workTitle ?? copy.work} items={resume.work} />
     <ResumeTimeline id="volontariato" title={resume.volunteerTitle ?? copy.volunteer} items={resume.volunteer} />
-    {resume.education.length > 0 && <section class="resume-section" id="formazione" aria-labelledby="education-title"><h2 id="education-title">{copy.education}</h2><div class="resume-timeline">{resume.education.map((item) => <article class="timeline-entry"><div class="timeline-top"><h3>{item.degree} · {item.fieldOfStudy}</h3><span class="period-label">{formatPeriod(item)}</span></div><p class="organization">{item.institution}</p>{item.department && <p class="experience-meta">{item.department}</p>}{item.notes && <p class="experience-summary">{item.notes}</p>}</article>)}</div></section>}
-    {resume.licenses.length > 0 && <section class="resume-section" id="certificazioni" aria-labelledby="licenses-title"><h2 id="licenses-title">{copy.licenses}</h2><ul class="license-list">{resume.licenses.map((license) => <li><div><h3>{license.title}</h3>{license.issuer && <p>{license.issuer}</p>}</div>{license.year && <span class="period-label">{license.year}</span>}{license.notes && <p class="license-notes">{license.notes}</p>}</li>)}</ul></section>}
+    <ResumeEducation items={resume.education} />
+    <ResumeLicenses items={resume.licenses} />
   </>}
 </div>

@@ -1,0 +1,15 @@
+---
+import type { License } from '../domain/models';
+import { portfolioCopy } from '../config/portfolio';
+interface Props { items: readonly License[]; id?: string; }
+const { items, id = 'certificazioni' } = Astro.props;
+const headingId = id === 'certificazioni' ? 'licenses-title' : `${id}-title`;
+---
+{items.length > 0 && <section class="resume-section" id={id} aria-labelledby={headingId}>
+  <h2 id={headingId}>{portfolioCopy.resume.licenses}</h2>
+  <ul class="license-list">{items.map((license) => <li>
+    <div><h3>{license.title}</h3>{license.issuer && <p>{license.issuer}</p>}</div>
+    {license.year && <span class="period-label">{license.year}</span>}
+    {license.notes && <p class="license-notes">{license.notes}</p>}
+  </li>)}</ul>
+</section>}

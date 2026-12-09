@@ -1,0 +1,9 @@
+---
+import InformationLayout from '../layouts/InformationLayout.astro';
+import { publication } from '../config/publication';
+const copy = publication.privacy;
+const email: string = publication.privacyEmail;
+---
+<InformationLayout {...copy} noindex={!email}>
+  {email ? <p class="privacy-contact">Per le richieste sulla privacy: <a href={`mailto:${encodeURIComponent(email)}`}>{email}</a>.</p> : <aside class="information-draft" aria-label="Informativa in bozza">{copy.draft}</aside>}
+</InformationLayout>

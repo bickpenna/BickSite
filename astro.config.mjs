@@ -15,8 +15,8 @@ function portfolioDevelopmentPages() {
 }
 
 export default defineConfig({
-  site: 'https://bickpenna.github.io',
-  base: '/BickSite',
+  site: 'https://bickpenna.com',
+  base: '/',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
   integrations: [portfolioDevelopmentPages()],

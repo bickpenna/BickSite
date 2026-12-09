@@ -1,0 +1,87 @@
+.portfolio-shell .resume-document { display: none; }
+
+@media print {
+  @page resume-document { size: A4; margin: 16mm 17mm 17mm; }
+
+  html, .portfolio-shell { background: white; }
+  .portfolio-shell main { min-height: 0; width: auto; margin: 0; padding: 0; }
+  .portfolio-shell .resume-screen.has-resume-document,
+  .portfolio-shell .demo-notice { display: none !important; }
+
+  .portfolio-shell .resume-document {
+    --resume-accent: #2a4258;
+    --resume-rule: #c4cdd5;
+    display: block;
+    page: resume-document;
+    color: #17212b;
+    font: 10pt/1.42 Arial, Helvetica, sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .portfolio-shell .resume-document :is(h2, h3, p, a, li, dt, dd, span) {
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: normal;
+    text-wrap: wrap;
+  }
+  .portfolio-shell .resume-document :is(p, li) { orphans: 3; widows: 3; }
+  .portfolio-shell .resume-document :is(h2, h3, .timeline-top, .organization) {
+    page-break-after: avoid;
+    break-after: avoid-page;
+  }
+  .portfolio-shell .resume-document :is(.resume-document-header, .timeline-entry, .license-list > li, .skill-group, .languages-sheet dl > div, .resume-highlights li) {
+    page-break-inside: avoid;
+    break-inside: avoid-page;
+  }
+  .portfolio-shell .resume-document :is(.resume-section, .resume-timeline, .resume-sidebar, .skills-sheet, .languages-sheet) {
+    display: block;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+  .portfolio-shell .resume-document .resume-document-header { padding-bottom: 4mm; border-bottom: .45mm solid var(--resume-accent); }
+  .portfolio-shell .resume-document .resume-document-label { margin-bottom: 2mm; color: #4b5563; font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; }
+  .portfolio-shell .resume-document .resume-document-name { font-size: 25pt; line-height: 1.15; font-weight: 700; }
+  .portfolio-shell .resume-document .resume-document-headline { margin-top: 2mm; font-size: 11pt; font-weight: 700; }
+  .portfolio-shell .resume-document .resume-document-location { margin-top: 1mm; color: #4b5563; font-size: 9pt; }
+  .portfolio-shell .resume-document .resume-document-contacts { display: flex; flex-wrap: wrap; gap: 1mm 5mm; margin: 3mm 0 0; padding: 0; list-style: none; font-size: 9pt; }
+  .portfolio-shell .resume-document a { color: inherit; text-decoration: none; }
+  .portfolio-shell .resume-document h2 { display: flex; align-items: center; gap: 3mm; margin: 6mm 0 3mm; color: var(--resume-accent); font-size: 10.5pt; font-weight: 700; line-height: 1.25; letter-spacing: .055em; text-transform: uppercase; }
+  .portfolio-shell .resume-document h2::after { content: ''; flex: 1; min-width: 8mm; border-top: .2mm solid var(--resume-rule); }
+  .portfolio-shell .resume-document h3 { margin: 0; font-size: 10.5pt; font-weight: 700; }
+  /* Each entry owns its line, so the decoration follows that entry across page breaks. */
+  .portfolio-shell .resume-document .timeline-entry { position: relative; border-left: .3mm solid var(--resume-rule); padding: 0 0 4.5mm 4.5mm; margin: 0 0 0 1mm; }
+  .portfolio-shell .resume-document .timeline-entry:last-child { padding-bottom: 1mm; margin-bottom: 0; }
+  .portfolio-shell .resume-document .timeline-entry::before { content: ''; position: absolute; top: 1mm; left: -1.05mm; width: 1.8mm; height: 1.8mm; border: .4mm solid var(--resume-accent); border-radius: 50%; background: white; transform: none; }
+  .portfolio-shell .resume-document .timeline-top { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: baseline; gap: 3mm; }
+  .portfolio-shell .resume-document .timeline-top h3 { flex: 1; min-width: 0; }
+  .portfolio-shell .resume-document .period-label { flex: 0 1 auto; max-width: 60mm; background: transparent; padding: 0; border-radius: 0; font-size: 9pt; font-weight: 400; font-variant-numeric: tabular-nums; color: #4b5563; text-align: right; }
+  .portfolio-shell .resume-document .organization { margin-top: .75mm; font-weight: 400; color: var(--resume-accent); }
+  .portfolio-shell .resume-document .experience-meta { margin-top: .5mm; font-size: 9pt; color: #4b5563; }
+  .portfolio-shell .resume-document .experience-summary { margin-top: 1.5mm; }
+  .portfolio-shell .resume-document .resume-highlights { margin: 1.5mm 0 0; padding-left: 4.5mm; list-style: disc; }
+  .portfolio-shell .resume-document .resume-highlights li { padding: 0; margin: .8mm 0 0; }
+  .portfolio-shell .resume-document .resume-highlights li::marker { color: inherit; }
+  .portfolio-shell .resume-document .license-list { margin: 0; padding: 0; list-style: none; }
+  .portfolio-shell .resume-document .license-list > li { padding: 0; margin-top: 2.5mm; border: 0; gap: .75mm 3mm; }
+  .portfolio-shell .resume-document .license-notes { margin: 0; }
+  .portfolio-shell .resume-document .skill-group { display: grid; grid-template-columns: 37mm minmax(0, 1fr); gap: 4mm; padding-block: 1.75mm; border-bottom: .2mm solid var(--resume-rule); }
+  .portfolio-shell .resume-document .skill-group + .skill-group { margin-top: 0; }
+  .portfolio-shell .resume-document .skill-group h3 { margin: 0; font-size: 9.5pt; }
+  .portfolio-shell .resume-document .skill-group ul { display: block; padding: 0; margin: 0; list-style: none; font-size: 9.5pt; }
+  .portfolio-shell .resume-document .skill-group li { display: inline; }
+  .portfolio-shell .resume-document .skill-group li:not(:last-child)::after { content: ', '; }
+  .portfolio-shell .resume-document .featured-skill { box-shadow: none; }
+  .portfolio-shell .resume-document .languages-sheet dl { display: block; margin: 0; }
+  .portfolio-shell .resume-document .languages-sheet dl > div { display: flex; justify-content: flex-start; gap: 4mm; margin-top: 1.5mm; }
+  .portfolio-shell .resume-document .languages-sheet dt { flex: 0 0 37mm; font-weight: 700; }
+  .portfolio-shell .resume-document .languages-sheet dd { margin: 0; }
+}

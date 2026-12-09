@@ -238,24 +238,6 @@
   .portfolio-shell h1 { font-size: 24pt; }
   .portfolio-shell .page-introduction { font-size: 11pt; margin-top: 2mm; }
   .portfolio-shell p, .portfolio-shell a { color: black; }
-  .portfolio-shell .resume-grid { display: block; margin-bottom: 0; }
-  .portfolio-shell .resume-sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-bottom: 6mm; }
-  .portfolio-shell .paper-card { box-shadow: none; padding: 4mm; transform: none; }
-  .portfolio-shell .profile-note::before { display: none; }
-  .portfolio-shell .profile-name { font-size: 20pt; margin-block: 3mm; }
-  .portfolio-shell .profile-headline, .portfolio-shell .organization, .portfolio-shell .resume-lead { font-size: 12pt; }
-  .portfolio-shell .skill-group + .skill-group { margin-top: 3mm; }
-  .portfolio-shell .skill-group li { font-size: 10pt; }
-  .portfolio-shell .languages-sheet { padding: 0; grid-column: 1 / -1; }
-  .portfolio-shell .languages-sheet dl { display: flex; gap: 8mm; }
-  .portfolio-shell .resume-section { margin-top: 7mm; }
-  .portfolio-shell .resume-section > h2 { font-size: 16pt; margin-bottom: 4mm; }
-  .portfolio-shell .resume-about { gap: 3mm; }
-  .portfolio-shell .timeline-entry { padding-bottom: 5mm; }
-  .portfolio-shell .timeline-top h3 { font-size: 12pt; }
-  .portfolio-shell .period-label, .portfolio-shell .experience-meta { font-size: 9pt; }
-  .portfolio-shell .experience-summary { margin-top: 3mm; }
-  .portfolio-shell .resume-highlights { margin-top: 2mm; }
 }
 
 .project-story-details { padding: 1.25rem 1.5rem; border: 2px solid var(--ink-blue); border-radius: var(--border-organic); background: var(--paper); }

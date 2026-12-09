@@ -4,8 +4,8 @@ import type { Profile, Resume } from '../domain/models';
 import { portfolioCopy } from '../config/portfolio';
 import SocialLinks from './SocialLinks.astro';
 import BrandAsterisk from './BrandAsterisk.astro';
-interface Props { profile: Profile | null; resume: Resume | null; }
-const { profile, resume } = Astro.props;
+interface Props { profile: Profile | null; resume: Resume | null; idPrefix?: string; }
+const { profile, resume, idPrefix = '' } = Astro.props;
 const copy = portfolioCopy.resume;
 const publicEmail = profile?.contacts.email?.isPublic ? profile.contacts.email.value : undefined;
 const publicPhone = profile?.contacts.phone?.isPublic ? profile.contacts.phone.value : undefined;
@@ -21,9 +21,9 @@ const publicPhone = profile?.contacts.phone?.isPublic ? profile.contacts.phone.v
       <SocialLinks socials={profile.socials} />
     </div>}
   </section>}
-  {resume && resume.skillGroups.length > 0 && <section class="skills-sheet paper-card" aria-labelledby="skills-title">
-    <h2 id="skills-title">{copy.skills}</h2>
+  {resume && resume.skillGroups.length > 0 && <section class="skills-sheet paper-card" aria-labelledby={`${idPrefix}skills-title`}>
+    <h2 id={`${idPrefix}skills-title`}>{copy.skills}</h2>
     {resume.skillGroups.map((group) => <div class="skill-group"><h3>{group.category}</h3><ul>{group.items.map((skill) => <li><span class:list={{ 'featured-skill': skill.featured }}>{skill.name}</span></li>)}</ul></div>)}
   </section>}
-  {resume && resume.languages.length > 0 && <section class="languages-sheet" aria-labelledby="languages-title"><h2 id="languages-title">{copy.languages}</h2><dl>{resume.languages.map((language) => <div><dt>{language.language}</dt><dd>{language.fluency}</dd></div>)}</dl></section>}
+  {resume && resume.languages.length > 0 && <section class="languages-sheet" aria-labelledby={`${idPrefix}languages-title`}><h2 id={`${idPrefix}languages-title`}>{copy.languages}</h2><dl>{resume.languages.map((language) => <div><dt>{language.language}</dt><dd>{language.fluency}</dd></div>)}</dl></section>}
 </aside>

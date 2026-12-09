@@ -280,8 +280,8 @@ test('il CV rende le sezioni nell’ordine editoriale, date parziali, competenze
   assert.equal(html('#volontariato .period-label').text(), 'Dal 2021 · attività periodica');
   assert.equal(html('#formazione .timeline-entry').length, 1);
   assert.equal(html('#certificazioni .license-list li').length, 2);
-  assert.equal(html('.skill-group').length, 4);
-  assert.equal(html('.languages-sheet dd').length, 2);
+  assert.equal(html('.resume-screen .skill-group').length, 4);
+  assert.equal(html('.resume-screen .languages-sheet dd').length, 2);
   assert.equal(html('[data-print-resume][hidden]').length, 1);
   assert.equal(html('a[href^="mailto:"]').attr('href'), 'mailto:demo%40example.com');
   assert.equal(html('a[href^="tel:"]').length, 0);
@@ -294,7 +294,7 @@ test('il CV rende le sezioni nell’ordine editoriale, date parziali, competenze
 test('il CV omette recapiti privati, sezioni vuote e valori mancanti senza inventare contenuti', async () => {
   const empty = await render({}, {page: ResumePage, path: '/cv/'});
   assert.equal(empty('.resume-empty').length, 1);
-  assert.equal(empty('.resume-grid, [data-print-resume]').length, 0);
+  assert.equal(empty('.resume-grid, [data-print-resume], .resume-document').length, 0);
   const profile = {...portfolioDemo.profile, contacts: {}, socials: []};
   const onlyProfile = await render({portfolio: {profile}}, {page: ResumePage, path: '/cv/'});
   assert.equal(onlyProfile('.profile-name').length, 1);
@@ -309,7 +309,52 @@ test('il CV omette recapiti privati, sezioni vuote e valori mancanti senza inven
   assert.equal(visible('.profile-contacts a').length, 2);
   const onlyResume = await render({portfolio: {resume: {work:[{role:'Ruolo',organization:'Ente',isCurrent:false,highlights:[]}]}}}, {page: ResumePage, path:'/cv/'});
   assert.equal(onlyResume('.profile-note, .resume-about, #formazione, #volontariato, #certificazioni').length, 0);
-  assert.equal(onlyResume('.period-label').text(), 'Periodo non indicato');
+  assert.equal(onlyResume('.resume-screen .period-label').text(), 'Periodo non indicato');
+  assert.equal(onlyResume('.resume-document .period-label').text(), 'Periodo non indicato');
+});
+
+test('il documento CV presenta identità, profilo breve e sezioni complete senza duplicare la pagina del sito', async () => {
+  const html = await render({portfolio: portfolioDemo}, {page: ResumePage, path: '/cv/'});
+  const document = html('.resume-document');
+  assert.equal(document.length, 1);
+  assert.equal(document.find('.resume-document-name').text(), 'Andrea Esempio');
+  assert.equal(document.attr('data-document-title'), 'Andrea Esempio - Curriculum vitae');
+  assert.equal(document.find('.resume-document-profile p').text(), portfolioDemo.profile.shortBio);
+  for (const paragraph of portfolioDemo.profile.fullBio) assert.equal(document.text().includes(paragraph), false);
+  assert.equal(document.find('.resume-intro, .resume-index, .profile-note, .brand-asterisk, button, script').length, 0);
+  assert.deepEqual(document.find('.resume-section').map((_, section) => html(section).attr('id')).get(), [
+    'document-esperienze', 'document-volontariato', 'document-formazione', 'document-certificazioni',
+  ]);
+  assert.deepEqual(document.find('#document-esperienze h3').map((_, item) => html(item).text()).get(), portfolioDemo.resume.work.map(item => item.role));
+  assert.deepEqual(document.find('.resume-highlights li').map((_, item) => html(item).text()).get(), [...portfolioDemo.resume.work, ...portfolioDemo.resume.volunteer].flatMap(item => item.highlights));
+  assert.equal(document.find('#document-formazione .timeline-entry').length, portfolioDemo.resume.education.length);
+  assert.equal(document.find('#document-certificazioni li').length, portfolioDemo.resume.licenses.length);
+  assert.equal(document.find('.skill-group').length, portfolioDemo.resume.skillGroups.length);
+  assert.equal(document.find('.languages-sheet dd').length, portfolioDemo.resume.languages.length);
+  assert.equal(document.find('a[href="https://bickpenna.com/"]').text(), 'bickpenna.com');
+  assert.equal(document.find('a[href^="mailto:"]').text(), 'demo@example.com');
+  const ids = html('[id]').map((_, element) => html(element).attr('id')).get();
+  assert.equal(ids.length, new Set(ids).size);
+  for (const section of document.find('[aria-labelledby]').toArray()) {
+    assert.equal(document.find(`[id="${html(section).attr('aria-labelledby')}"]`).length, 1);
+  }
+});
+
+test('il documento CV mantiene escaping, recapiti pubblici e contenuti anche lunghi senza inventare sezioni', async () => {
+  const profile = {...portfolioDemo.profile, firstName:'Nome <script>', shortBio:'Profilo <b>letterale</b>', contacts:{email:{value:'private@example.test',isPublic:false},phone:{value:'+00 (123) 456',isPublic:true}},socials:[{platform:'GitHub',url:'https://github.com/example'}]};
+  const html = await render({portfolio:{profile}}, {page:ResumePage,path:'/cv/'});
+  const document = html('.resume-document');
+  assert.equal(document.find('.resume-document-name').text(), 'Nome <script> Esempio');
+  assert.equal(document.find('script, b, .resume-section, .skills-sheet, .languages-sheet').length, 0);
+  assert.equal(document.text().includes('private@example.test'), false);
+  assert.equal(document.find('a[href^="tel:"]').attr('href'), 'tel:+00123456');
+  assert.equal(document.find('a[href="https://github.com/example"]').text(), 'GitHub: github.com/example');
+  const longText = 'Descrizione dettagliata di una esperienza. '.repeat(200);
+  const resume = {work:[{role:'Ruolo',organization:'Ente',isCurrent:false,summary:longText,highlights:['Attività descritta.']}]};
+  const long = await render({portfolio:{resume}}, {page:ResumePage,path:'/cv/'});
+  assert.equal(long('.resume-document .experience-summary').text(), longText.trim());
+  assert.equal(long('.resume-document .resume-document-name').text(), 'Curriculum vitae');
+  assert.equal(long('.resume-document .resume-document-profile, .resume-document #document-formazione').length, 0);
 });
 
 
@@ -441,7 +486,9 @@ test('i titoli CV sono editoriali e le voci rispettano gli array CMS', async () 
 test('le competenze mantengono i nomi senza righe aggiuntive per i livelli', async () => {
   const skills=[{name:'Haskell',level:'Elementi di base'},{name:'OCaml',level:'Elementi di base'},{name:'PostgreSQL',level:'Query avanzate e stored procedures'}];
   const page=await render({portfolio:{resume:{skillGroups:[{category:'Linguaggi',items:skills}]}}}, {page:ResumePage,path:'/cv/'});
-  assert.deepEqual(page('.skill-group li').toArray().map(element=>page(element).text()), skills.map(skill=>skill.name));
+  for (const surface of ['.resume-screen', '.resume-document']) {
+    assert.deepEqual(page(`${surface} .skill-group li`).toArray().map(element=>page(element).text()), skills.map(skill=>skill.name));
+  }
   assert.equal(page('.skill-group small').length,0);
 });
 

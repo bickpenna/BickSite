@@ -32,7 +32,7 @@ export const portfolioCopy = {
   resume: {
     eyebrow: 'A MARGINE DEL CODICE', title: 'Il mio percorso',
     introduction: 'Le esperienze, gli strumenti e le cose che porto con me quando inizio un nuovo progetto.',
-    print: 'Stampa o salva in PDF', work: 'Esperienze lavorative', volunteer: 'Volontariato e attività istituzionali',
+    print: 'Esporta CV in PDF', work: 'Esperienze lavorative', volunteer: 'Volontariato e attività istituzionali',
     education: 'Formazione', skills: 'Competenze', languages: 'Lingue', licenses: 'Patenti e certificazioni',
     contacts: 'Mi trovi anche qui', current: 'Oggi', unknownPeriod: 'Periodo non indicato',
     emptyTitle: 'Sto riordinando il mio percorso.', emptyDescription: 'Il curriculum sarà disponibile qui, con esperienze, formazione e competenze.',

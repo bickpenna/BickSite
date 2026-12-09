@@ -11,6 +11,19 @@
 .portfolio-shell .site-header [aria-current="page"] { color: var(--ink-black); text-decoration: underline wavy var(--ink-red); text-decoration-thickness: 2px; text-underline-offset: .45em; }
 .portfolio-shell main { min-height: 65vh; }
 .portfolio-shell main:focus { outline: none; }
+.footer-links { flex-wrap: wrap; justify-content: flex-start; width: auto; gap: .75rem 1.5rem; margin-top: var(--space-lg); }
+.information-page { max-width: 48rem; padding-block: var(--space-page); margin-inline: auto; overflow-wrap: anywhere; }
+.information-heading h1, .not-found h1 { margin-top: var(--space-md); }
+.information-updated { margin-top: var(--space-lg); font: var(--text-small)/1.7 var(--font-label); }
+.information-page > section { margin-top: var(--space-section); scroll-margin-top: 10rem; }
+.information-page h2 { font-size: clamp(1.5rem, 3vw, 2rem); color: var(--ink-green); margin-bottom: var(--space-lg); }
+.information-page > section:nth-of-type(even) h2 { color: var(--ink-red); }
+.information-page p { color: var(--ink-black); }
+.information-page section p + p { margin-top: var(--space-md); }
+.information-page ul { padding-left: 1.25rem; }
+.information-page li + li { margin-top: var(--space-sm); }
+.information-draft { margin-top: var(--space-xl); padding: var(--space-lg); background: var(--highlight-yellow); border: 2px dashed var(--ink-black); }
+.privacy-contact { margin-top: var(--space-xl); }
 .portfolio-shell h1 { font-size: var(--text-page-title); line-height: 1.18; }
 .portfolio-shell button, .portfolio-shell input { font: inherit; }
 .portfolio-shell button { cursor: pointer; }

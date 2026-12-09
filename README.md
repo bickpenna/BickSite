@@ -4,7 +4,7 @@ Portfolio personale di bickpenna in Astro e TypeScript, con contenuti gestiti in
 
 ## Avvio locale
 
-Usare Node nella versione di `.nvmrc`, poi `npm ci --ignore-scripts` e `npm run dev`. Il sito è disponibile sul percorso `/BickSite/` all’indirizzo indicato da Astro. Senza configurazione, il repository locale contiene dati vuoti.
+Usare Node nella versione di `.nvmrc`, poi `npm ci --ignore-scripts` e `npm run dev`. Il sito è disponibile alla radice `/` all’indirizzo indicato da Astro. Senza configurazione, il repository locale contiene dati vuoti.
 
 Copiare `.env.example` in `.env` e scegliere la sorgente:
 
@@ -17,7 +17,7 @@ Copiare `.env.example` in `.env` e scegliere la sorgente:
 | `PORTFOLIO_DEMO` | `true` per fixture sintetiche esplicite solo in sviluppo |
 | `PORTFOLIO_LINK_HOSTS` | Host HTTPS esatti ammessi per link, repository, demo e social, separati da virgole |
 
-Per l’anteprima reale usare `PORTFOLIO_SOURCE=sanity`, `PORTFOLIO_DEMO=false`, `PORTFOLIO_PREVIEW_DRAFTS=true` e gli host `assoe.it,github.com`, con le variabili Sanity e il token Viewer. Avviare `npm run dev -- --host 127.0.0.1 --port 4323` e aprire [Homepage](http://127.0.0.1:4323/BickSite/), [Progetti](http://127.0.0.1:4323/BickSite/progetti/), [CV](http://127.0.0.1:4323/BickSite/cv/) o [Assoe](http://127.0.0.1:4323/BickSite/progetti/sito-assoe/). Le modifiche salvate in bozza appaiono ricaricando la pagina; non vengono pubblicate. I dettagli sono resi su richiesta in sviluppo; la build genera percorsi statici e legge sempre published.
+Per l’anteprima reale usare `PORTFOLIO_SOURCE=sanity`, `PORTFOLIO_DEMO=false`, `PORTFOLIO_PREVIEW_DRAFTS=true` e gli host `assoe.it,github.com`, con le variabili Sanity e il token Viewer. Avviare `npm run dev -- --host 127.0.0.1 --port 4323` e aprire [Homepage](http://127.0.0.1:4323/), [Progetti](http://127.0.0.1:4323/progetti/), [CV](http://127.0.0.1:4323/cv/) o [Assoe](http://127.0.0.1:4323/progetti/sito-assoe/). Le modifiche salvate in bozza appaiono ricaricando la pagina; non vengono pubblicate. I dettagli sono resi su richiesta in sviluppo; la build genera percorsi statici e legge sempre published.
 
 `npm run dev:portfolio -- --host 127.0.0.1 --port 4323` abilita la demo dichiarata con quattro progetti e un curriculum sintetico. Le build ignorano i flag demo/drafts. Un errore del CMS interrompe il caricamento senza ripiegare sulle fixture. `CONTENT_SOURCE` e il provider precedente sono rimossi.
 
@@ -67,7 +67,7 @@ La homepage è approvata. I test verificano bio breve, selezione featured e ordi
 | `npm run check` | Tipi e componenti Astro, poi controllo dedicato del dominio |
 | `npm run check:domain` | Dominio e relativi test con strict, exactOptionalPropertyTypes e noUncheckedIndexedAccess |
 | `npm run build` | Sito statico in `dist/` |
-| `npm run check:build` | HTML effettivo, metadati, percorsi/ancore, stati vuoti e assenza di anteprime nella build |
+| `npm run check:build` | HTML, metadati social, percorsi/ancore e file pubblici, sitemap coerente con le route, assenza di anteprime e blocco se la privacy è ancora in bozza |
 | `npm audit --omit=dev --audit-level=high` | Dipendenze di produzione frontend |
 | `npm --prefix studio ci --dry-run --ignore-scripts` | Coerenza del lockfile Studio dopo modifiche alle dipendenze |
 | `npm --prefix studio run check` | Tipi e schemi dello Studio |
@@ -86,8 +86,22 @@ Lo Studio fissa override mirati per `js-yaml`, `smol-toml`, `tar`, `ws` e `minim
 
 Aprire branch da `develop` aggiornato e PR verso `develop`, integrate con squash dopo pipeline locale, Quality Gate e CI della PR sulla revisione proposta. `main` è il ramo di pubblicazione e richiede una richiesta di rilascio distinta.
 
-Il workflow `Verifica e pubblicazione` verifica PR e push a `develop`/`main`. Solo su `main` distribuisce l’artefatto verificato dopo i job frontend, Studio e Sonar. Verificare **Pubblica su Pages** in Actions e il deployment `github-pages`; URL previsto [bickpenna.github.io/BickSite](https://bickpenna.github.io/BickSite/).
+Il workflow `Verifica e pubblicazione` verifica PR e push a `develop`/`main`. Solo su `main` distribuisce l’artefatto verificato dopo i job frontend, Studio e Sonar. Verificare **Pubblica su Pages** in Actions e il deployment `github-pages`. Il dominio di pubblicazione è [bickpenna.com](https://bickpenna.com/), alla radice. Dopo il collegamento del dominio verificare anche il reindirizzamento dei precedenti URL [bickpenna.github.io/BickSite](https://bickpenna.github.io/BickSite/).
+
+GitHub Actions richiede il dominio nelle impostazioni Pages, senza file `CNAME`. Il codice include `robots.txt`, sitemap XML dei progetti pubblicati, 404 personalizzata con `noindex`, favicon e immagine social. Privacy e licenze sono collegate nel footer. Il recapito privacy pubblico e i profili Instagram/GitHub approvati sono configurati in `src/config/publication.ts`. La privacy è indicizzabile; se il recapito viene rimosso, torna in bozza e `check:build` blocca il rilascio. I social sono semplici link nel footer, senza incorporamenti o tracciamento. Non sono presenti analytics o tracker; nessun banner di consenso è aggiunto per questa configurazione.
+
+Per collegare il dominio, verificare prima la proprietà nelle impostazioni Pages dell’account GitHub con il TXT fornito, poi impostare `bickpenna.com` in **Settings → Pages → Custom domain** della repository. In **Spaceship → Advanced DNS → Custom records** configurare i record seguenti, conservando quelli della posta e il TXT di verifica:
+
+| Tipo | Host | Valore |
+| --- | --- | --- |
+| A | `@` | `185.199.108.153` |
+| A | `@` | `185.199.109.153` |
+| A | `@` | `185.199.110.153` |
+| A | `@` | `185.199.111.153` |
+| CNAME | `www` | `bickpenna.github.io` |
+
+Sostituire soltanto record web di parcheggio o in conflitto su `@`/`www`, inclusi eventuali AAAA di altri hosting. Coordinare il deploy alla radice con il cambio dominio; dopo la propagazione abilitare **Enforce HTTPS**. Verificare redirect da HTTP e `www`, tutte le route, 404 anche annidata, sitemap, robots, licenze e asset. Le [istruzioni GitHub](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) e la [guida DNS Spaceship](https://www.spaceship.com/knowledgebase/dns-records-types/) descrivono i passaggi. Dopo il rilascio, verificare il dominio in Search Console e inviare `https://bickpenna.com/sitemap.xml`; l’indicizzazione non è garantita dalla sitemap.
 
 Contenuti Sanity e codice hanno cicli distinti: salvare una bozza non pubblica, pubblicare un documento non avvia automaticamente Pages. La build in CI legge i documenti pubblicati del dataset configurato; i push su `main` distribuiscono l’output su Pages. Per aggiornamenti solo editoriali, pubblicare nello Studio e avviare manualmente il workflow su `main`. Lo Studio è ospitato su Sanity; anteprima remota e trigger automatico dal CMS restano separati. I segreti non entrano nell’artefatto statico.
 
-Permanent Marker, Truculenta e Spline Sans Mono sono serviti localmente, con licenze incluse in `public/fonts/`.
+Il codice originale usa la [licenza MIT](LICENSE). Testi, curriculum, immagini, schermate e marchi sono esclusi da tale concessione; ambito e attribuzioni sono in [NOTICE.md](NOTICE.md) e nella pagina `/licenze/`. Permanent Marker, Truculenta e Spline Sans Mono sono serviti localmente, con licenze incluse in `public/fonts/`. Il testo MIT pubblico è generato da `LICENSE`, senza una seconda copia da mantenere.

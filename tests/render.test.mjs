@@ -7,6 +7,9 @@ import { load } from 'cheerio';
 import config from '../astro.config.mjs';
 import { portfolioDemo } from '../src/content/fixtures/portfolio-demo.ts';
 import { portfolioCopy } from '../src/config/portfolio.ts';
+import { publication } from '../src/config/publication.ts';
+
+const base = config.base.replace(/\/$/, '');
 
 let server;
 let container;
@@ -16,10 +19,17 @@ let ProjectPage;
 let getStaticPaths;
 let ResumePage;
 let portfolioState;
+let PrivacyPage;
+let LicensesPage;
+let NotFoundPage;
+let sitemap;
+let robots;
+let mitLicense;
+let publicationState;
 
 before(async () => {
   server = await createServer({
-    configFile: false, base: `${config.base}/`, logLevel: 'error',
+    configFile: false, base: `${base}/`, logLevel: 'error',
     plugins: [{ name: 'controlled-portfolio-repository', enforce: 'pre', load(id) {
       if (id.endsWith('/src/content/portfolio-repository.ts')) return `
         import { InMemoryAdapter } from '/src/adapters/in-memory/InMemoryAdapter.ts';
@@ -37,6 +47,13 @@ before(async () => {
   ({ default: ProjectsPage } = await server.ssrLoadModule('/src/pages/progetti/index.astro'));
   ({ default: ProjectPage, getStaticPaths } = await server.ssrLoadModule('/src/pages/progetti/[slug].astro'));
   ({ default: ResumePage } = await server.ssrLoadModule('/src/pages/cv.astro'));
+  ({ default: PrivacyPage } = await server.ssrLoadModule('/src/pages/privacy.astro'));
+  ({ default: LicensesPage } = await server.ssrLoadModule('/src/pages/licenze.astro'));
+  ({ default: NotFoundPage } = await server.ssrLoadModule('/src/pages/404.astro'));
+  ({ GET: sitemap } = await server.ssrLoadModule('/src/pages/sitemap.xml.ts'));
+  ({ GET: robots } = await server.ssrLoadModule('/src/pages/robots.txt.ts'));
+  ({ GET: mitLicense } = await server.ssrLoadModule('/src/pages/licenses/bicksite-MIT.txt.ts'));
+  ({ publication: publicationState } = await server.ssrLoadModule('/src/config/publication.ts'));
   ({ state: portfolioState } = await server.ssrLoadModule('/src/content/portfolio-repository.ts'));
   container = await experimental_AstroContainer.create({ astroConfig: config });
 });
@@ -47,7 +64,7 @@ async function render(overrides = {}, { page = Page, path = '/', props = {} } = 
   portfolioState.data = overrides.portfolio ?? {};
   portfolioState.error = overrides.portfolioError ?? null;
   return load(await container.renderToString(page, {
-    request: new Request(`${config.site}${config.base}${path}`), props, params: { slug: path.split('/')[2] }, partial: false,
+    request: new Request(`${config.site}${base}${path}`), props, params: { slug: path.split('/')[2] }, partial: false,
   }));
 }
 
@@ -59,12 +76,12 @@ test('la home mostra una breve presentazione, link al CV e solo i progetti in ev
   assert.equal(html('title').text(), `${profile.firstName} ${profile.lastName} | ${portfolioCopy.brand}`);
   assert.equal(html('meta[name=description]').attr('content'),profile.shortBio);
   assert.equal(html('[data-home-description]').text(),profile.shortBio);
-  assert.equal(html('nav [aria-current=page]').attr('href'),`${config.base}/`);
-  assert.equal(html('.home-actions .button').attr('href'),`${config.base}/cv/`);
+  assert.equal(html('nav [aria-current=page]').attr('href'),`${base}/`);
+  assert.equal(html('.home-actions .button').attr('href'),`${base}/cv/`);
   assert.equal(html('.home-actions .text-link').attr('href'),'#progetti-in-evidenza');
   assert.deepEqual(html('.project-card h3').toArray().map(element=>html(element).text()), [projects[0].title, projects[2].title]);
   assert.equal(html('.home-portrait, main script, main b, a[href^="mailto:"], a[href^="tel:"]').length,0);
-  assert.equal(html('.home-featured-heading > a').attr('href'),`${config.base}/progetti/`);
+  assert.equal(html('.home-featured-heading > a').attr('href'),`${base}/progetti/`);
   assert.equal(html('.home-summary').text().includes(profile.fullBio[0]),false);
   const listing=await render({portfolio:{projects}}, {page:ProjectsPage,path:'/progetti/'});
   assert.equal(listing('.project-card h2').first().text(),html('.project-card h3').first().text());
@@ -92,7 +109,7 @@ test('la home senza profilo o senza selezioni resta navigabile e non mostra altr
     const html=await render({portfolio});
     assert.equal(html('.project-card, .home-portrait').length,0);
     assert.equal(html('.empty-projects h3').text(),portfolioCopy.home.emptyTitle);
-    assert.equal(html('.home-actions .button').attr('href'),`${config.base}/cv/`);
+    assert.equal(html('.home-actions .button').attr('href'),`${base}/cv/`);
   }
   const empty=await render();
   assert.equal(empty('h1').text(),portfolioCopy.home.title);
@@ -105,14 +122,14 @@ test('l’archivio segue il nuovo repository e genera dettagli senza filtri né 
   assert.equal(listing('h1').text(), 'Tutti i progetti.');
   assert.equal(listing('title').text(), `${portfolioCopy.projects.title} | ${portfolioCopy.brand}`);
   assert.equal(listing('meta[name=description]').attr('content'), portfolioCopy.projects.introduction);
-  assert.equal(listing('link[rel=canonical]').attr('href'), `${config.site}${config.base}/progetti/`);
+  assert.equal(listing('link[rel=canonical]').attr('href'), `${config.site}${base}/progetti/`);
   assert.deepEqual(listing('.project-card h2').toArray().map(element => listing(element).text()), projects.map(project => project.title));
   assert.equal(listing('form, input, select').length, 0);
-  assert.equal(listing('nav [aria-current=page]').attr('href'), `${config.base}/progetti/`);
-  assert.equal(listing(`nav a[href="${config.base}/cv/"]`).length, 1);
+  assert.equal(listing('nav [aria-current=page]').attr('href'), `${base}/progetti/`);
+  assert.equal(listing(`nav a[href="${base}/cv/"]`).length, 1);
   assert.equal(listing('.project-visual .project-drawing').length, projects.length);
   const routes = await getStaticPaths();
-  assert.deepEqual(listing('.project-link').toArray().map(element => listing(element).attr('href')), routes.map(({params}) => `${config.base}/progetti/${params.slug}/`));
+  assert.deepEqual(listing('.project-link').toArray().map(element => listing(element).attr('href')), routes.map(({params}) => `${base}/progetti/${params.slug}/`));
   assert(routes.every(route => Object.keys(route.props).join() === 'project'));
 });
 
@@ -124,7 +141,7 @@ test('il dettaglio espone racconto, link reali, immagini e confronto, con escapi
   assert.equal(html('h1').text(), project.title);
   assert.equal(html('title').text(), `${project.title} | ${portfolioCopy.brand}`);
   assert.equal(html('meta[name=description]').attr('content'), project.summary);
-  assert.equal(html('link[rel=canonical]').attr('href'), `${config.site}${config.base}/progetti/${project.slug}/`);
+  assert.equal(html('link[rel=canonical]').attr('href'), `${config.site}${base}/progetti/${project.slug}/`);
   assert.equal(html('.project-story section').first().find('p').last().text(), 'Scelte e risultato');
   assert.equal(html('main script, main b, iframe').length, 0);
   assert.equal(html('.project-destinations a').length, 3);
@@ -146,8 +163,8 @@ test('il dettaglio espone racconto, link reali, immagini e confronto, con escapi
   assert.equal(html('.portfolio-image-link').first().attr('aria-label'), `${portfolioCopy.images.open}: ${image.alt}`);
   assert.equal(html('.project-gallery img').first().attr('loading'), 'lazy');
   for (const anchor of html('.project-index a').toArray()) assert.equal(html(html(anchor).attr('href')).length, 1);
-  const projectLinks = html('a[href]').toArray().map(element => html(element).attr('href')).filter(href => href.startsWith(`${config.base}/progetti/`));
-  assert(projectLinks.every(href => href === `${config.base}/progetti/`));
+  const projectLinks = html('a[href]').toArray().map(element => html(element).attr('href')).filter(href => href.startsWith(`${base}/progetti/`));
+  assert(projectLinks.every(href => href === `${base}/progetti/`));
 });
 
 test('l’archivio vuoto non genera percorsi e il dettaglio essenziale omette i campi assenti', async () => {
@@ -265,4 +282,81 @@ test('il CV omette recapiti privati, sezioni vuote e valori mancanti senza inven
   const onlyResume = await render({portfolio: {resume: {work:[{role:'Ruolo',organization:'Ente',isCurrent:false,highlights:[]}]}}}, {page: ResumePage, path:'/cv/'});
   assert.equal(onlyResume('.profile-note, .resume-about, #formazione, #volontariato, #certificazioni').length, 0);
   assert.equal(onlyResume('.period-label').text(), 'Periodo non indicato');
+});
+
+
+test('le pagine informative condividono navigazione, crediti, social e il recapito privacy approvato', async () => {
+  const licenses = await render({}, {page: LicensesPage, path: '/licenze/'});
+  assert.equal(licenses('main h1').text(), publication.licenses.title);
+  assert.equal(licenses('main a[href^="/fonts/"][href$="LICENSE.txt"]').length, 3);
+  assert.equal(licenses('main section').length, 4);
+  assert.equal(licenses('main a[href="/licenses/bicksite-MIT.txt"]').length, 1);
+  const license = mitLicense();
+  assert.match(license.headers.get('Content-Type'), /text\/plain/);
+  assert.equal(await license.text(), await (await import('node:fs/promises')).readFile(new URL('../LICENSE', import.meta.url), 'utf8'));
+  assert.equal(licenses('footer a[href="/privacy/"]').text(), 'Privacy e cookie');
+  assert.equal(licenses('footer a[href="/licenze/"]').text(), 'Licenze e crediti');
+  const privacy = await render({}, {page: PrivacyPage, path: '/privacy/'});
+  assert.equal(privacy('main h1').text(), publication.privacy.title);
+  assert.equal(privacy('.information-draft, meta[name=robots]').length, 0);
+  assert.equal(privacy('.privacy-contact a').text(), publication.privacyEmail);
+  assert.equal(privacy('.privacy-contact a').attr('href'), `mailto:${encodeURIComponent(publication.privacyEmail)}`);
+  assert.deepEqual(privacy('footer nav[aria-label="Profili social"] a').toArray().map(element => ({label: privacy(element).text(), href: privacy(element).attr('href')})), publication.socials);
+  assert.equal(privacy('footer nav[aria-label="Profili social"] a[rel=me]').length, 2);
+  assert.equal(privacy('main section').length, 7);
+});
+
+test('la pagina 404 usa link assoluti dalla radice anche per un percorso annidato sconosciuto', async () => {
+  const page = await render({}, {page: NotFoundPage, path: '/progetti/assente/'});
+  assert.equal(page('main h1').text(), publication.notFound.title);
+  assert.equal(page('meta[name=robots]').attr('content'), 'noindex, nofollow');
+  assert.equal(page('link[rel=canonical], meta[property="og:url"]').length, 0);
+  assert.equal(page('main .button').attr('href'), '/');
+  assert.equal(page('main .text-link').attr('href'), '/progetti/');
+  assert.equal(page('link[rel=icon]').attr('href'), '/favicon.svg');
+});
+
+test('un recapito privacy assente lascia l’informativa in bozza ed esclude la pagina dalla sitemap', async () => {
+  try {
+    publicationState.privacyEmail = '';
+    const page = await render({}, {page: PrivacyPage, path: '/privacy/'});
+    assert.equal(page('.information-draft').text(), publication.privacy.draft);
+    assert.equal(page('meta[name=robots]').attr('content'), 'noindex, nofollow');
+    assert.equal(page('a[href^="mailto:"]').length, 0);
+    const response = await sitemap({site: new URL(config.site)});
+    assert(!(await response.text()).includes('<loc>https://bickpenna.com/privacy/</loc>'));
+  } finally {
+    publicationState.privacyEmail = publication.privacyEmail;
+  }
+});
+
+test('i metadati social condividono titolo, descrizione e URL canonico senza parametri di tracciamento', async () => {
+  const page = await render({}, {path: '/?utm_source=example'});
+  assert.equal(page('link[rel=canonical]').attr('href'), 'https://bickpenna.com/');
+  assert.equal(page('meta[property="og:url"]').attr('content'), 'https://bickpenna.com/');
+  assert.equal(page('meta[property="og:title"]').attr('content'), page('title').text());
+  assert.equal(page('meta[name="twitter:description"]').attr('content'), page('meta[name=description]').attr('content'));
+  assert.equal(page('meta[property="og:image"]').attr('content'), 'https://bickpenna.com/social-preview.png');
+  assert.equal(page('meta[name="twitter:card"]').attr('content'), 'summary_large_image');
+});
+
+test('robots dichiara la sitemap e la sitemap include solo le route indicizzabili e i progetti correnti', async () => {
+  const site = new URL(config.site);
+  const response = robots({site});
+  assert.match(response.headers.get('Content-Type'), /text\/plain/);
+  assert.equal(await response.text(), 'User-agent: *\nAllow: /\n\nSitemap: https://bickpenna.com/sitemap.xml\n');
+  for (const projects of [[], portfolioDemo.projects]) {
+    portfolioState.data = {projects};
+    const response = await sitemap({site});
+    assert.match(response.headers.get('Content-Type'), /application\/xml/);
+    const xml = load(await response.text(), {xml: true});
+    const paths = publication.staticPaths.filter(path => path !== 'privacy/' || publication.privacyEmail);
+    assert.deepEqual(xml('loc').toArray().map(element => xml(element).text()), [...paths, ...projects.map(project => `progetti/${project.slug}/`)].map(path => new URL(path, site).href));
+    assert.equal(xml('lastmod').length, 0);
+  }
+  portfolioState.data = {projects: [{...portfolioDemo.projects[0], slug: '../invalid'}]};
+  await assert.rejects(() => sitemap({site}), /slug/);
+  portfolioState.error = new Error('CMS non disponibile');
+  await assert.rejects(() => sitemap({site}), /CMS non disponibile/);
+  portfolioState.error = null;
 });

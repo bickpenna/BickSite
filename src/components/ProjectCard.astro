@@ -1,12 +1,13 @@
 ---
 import type { ProjectCardModel } from '../presentation/portfolio';
 import ProjectVisual from './ProjectVisual.astro';
-interface Props { project: ProjectCardModel; detailLabel: string; headingLevel?: 'h2' | 'h3'; tone?: 'blue' | 'green' | 'red'; }
-const { project, detailLabel, headingLevel: Heading = 'h2', tone = 'blue' } = Astro.props;
+import BrandAsterisk from './BrandAsterisk.astro';
+interface Props { project: ProjectCardModel; detailLabel: string; headingLevel?: 'h2' | 'h3'; }
+const { project, detailLabel, headingLevel: Heading = 'h2' } = Astro.props;
 ---
-<article class="paper-card project-card archive-card">
-  <ProjectVisual title={project.title} image={project.image} tone={tone} />
-  <div class="project-meta"><span>{project.tags?.[0] ?? 'Progetto'}</span>{project.year && <span>{project.year}</span>}</div>
+<article class="paper-card project-card archive-card" style={project.category ? `--project-color: ${project.category.color}` : undefined}>
+  <ProjectVisual title={project.title} image={project.image} zoomable={false} />
+  <div class="project-meta">{project.category ? <span class="category-tag"><BrandAsterisk />{project.category.title}</span> : <span>{project.tags?.[0] ?? 'Progetto'}</span>}{project.year && <span>{project.year}</span>}</div>
   <Heading>{project.title}</Heading>
   <p>{project.summary}</p>
   {project.technologies.length > 0 && <ul class="tags" aria-label="Tecnologie">{project.technologies.map((technology) => <li>{technology}</li>)}</ul>}

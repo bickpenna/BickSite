@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { validateOptionalText, validatePartialDate, validatePeriod, validateRequiredText, validateSlug, validateYear } from '../../studio/sanity/schemas/validation.ts';
+import { validateOptionalText, validatePartialDate, validatePeriod, validateRequiredText, validateSlug, validateYear, validateCategoryColor, validateInformationLink, validateInformationPage } from '../../studio/sanity/schemas/validation.ts';
 
 test('Studio validation reuses the same text, slug, partial date and period rules', () => {
   assert.equal(validateRequiredText(' text '), true);
@@ -20,4 +20,15 @@ test('Studio validation reuses the same text, slug, partial date and period rule
   assert.equal(validatePeriod({ startDate: '2024-12', endDate: '2024' }), true);
   assert.equal(typeof validatePeriod({ startDate: '2025', endDate: '2024' }), 'string');
   assert.equal(typeof validatePeriod({ isCurrent: true, endDate: '2024' }), 'string');
+});
+
+
+test('Studio riusa i vincoli di colori e collegamenti delle informative', () => {
+  assert.equal(validateCategoryColor('#1d4ed8'),true);
+  assert.equal(typeof validateCategoryColor('red'),'string');
+  assert.equal(validateInformationLink('/licenses/bicksite-MIT.txt'),true);
+  assert.equal(typeof validateInformationLink('https://evil.test'),'string');
+  assert.equal(validateInformationPage(undefined),true);
+  assert.equal(validateInformationPage({title:'Privacy',description:'Dati',sections:[]}),true);
+  assert.equal(typeof validateInformationPage({}),'string');
 });

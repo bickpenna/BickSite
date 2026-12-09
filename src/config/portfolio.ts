@@ -1,9 +1,11 @@
+export const HOME_PROJECT_LIMIT = 3;
+
 export const portfolioCopy = {
   brand: 'bickpenna',
   navigation: { home: 'Home', projects: 'Progetti', resume: 'Chi sono & CV' },
   demo: 'Anteprima con dati dimostrativi. Progetti, persone ed esperienze sono esempi.',
   draftPreview: 'Anteprima locale con contenuti in bozza. Le modifiche non sono pubblicate.',
-  footer: { description: 'Idee, percorsi e cose costruite. Un appunto alla volta.', backToTop: 'Torna all’inizio' },
+  footer: { description: 'Idee, percorsi e cose costruite. Un appunto alla volta.' },
   images: { open: 'Apri immagine', title: 'Immagine ingrandita', close: 'Chiudi', zoom: 'Ingrandisci', fit: 'Adatta alla finestra', error: 'Non riesco a caricare l’immagine. Puoi chiudere questa finestra e riprovare.' },
   home: {
     title: 'Il mio spazio', eyebrow: 'QUALCOSA SU DI ME', greeting: 'Ciao, sono',
@@ -30,9 +32,9 @@ export const portfolioCopy = {
   resume: {
     eyebrow: 'A MARGINE DEL CODICE', title: 'Il mio percorso',
     introduction: 'Le esperienze, gli strumenti e le cose che porto con me quando inizio un nuovo progetto.',
-    print: 'Stampa o salva in PDF', work: 'Esperienze lavorative', volunteer: 'Volontariato e Servizio Civile',
+    print: 'Stampa o salva in PDF', work: 'Esperienze lavorative', volunteer: 'Volontariato e attività istituzionali',
     education: 'Formazione', skills: 'Competenze', languages: 'Lingue', licenses: 'Patenti e certificazioni',
-    contacts: 'Parliamone', current: 'Oggi', unknownPeriod: 'Periodo non indicato',
+    contacts: 'Mi trovi anche qui', current: 'Oggi', unknownPeriod: 'Periodo non indicato',
     emptyTitle: 'Sto riordinando il mio percorso.', emptyDescription: 'Il curriculum sarà disponibile qui, con esperienze, formazione e competenze.',
   },
 } as const;

@@ -4,7 +4,7 @@ import type { SanityClient } from '@sanity/client';
 import { InMemoryAdapter } from '../../src/adapters/in-memory/InMemoryAdapter.ts';
 import { SanityAdapter } from '../../src/adapters/sanity/SanityAdapter.ts';
 import type { SanityReader } from '../../src/adapters/sanity/SanityAdapter.ts';
-import { profileQuery, projectQuery, projectsQuery, resumeQuery } from '../../src/adapters/sanity/queries.ts';
+import { profileQuery, projectQuery, projectsQuery, resumeQuery, siteSettingsQuery } from '../../src/adapters/sanity/queries.ts';
 import { normalizeProfile, normalizeProject, normalizeResume } from '../../src/domain/normalize.ts';
 import type { PortfolioRepository } from '../../src/domain/repository.ts';
 import { image, rawImage, minimalProfile, minimalProject, policy, profile, project, rawProject, resume } from './fixtures.ts';
@@ -15,6 +15,7 @@ type SdkCompatibility = Assert<SanityClient extends SanityReader ? true : false>
 
 function clientForData(): SanityReader {
   return { async fetch(query, params) {
+    if (query === siteSettingsQuery) return null;
     if (query === profileQuery) return profile;
     if (query === resumeQuery) return resume;
     if (query === projectsQuery) return [rawProject];
@@ -31,6 +32,7 @@ const factories: [string, () => PortfolioRepository][] = [
 for (const [name, create] of factories) {
   test(`${name} satisfies the shared repository contract`, async () => {
     const adapter = create();
+    assert.equal(await adapter.getSiteSettings(), null);
     assert.deepEqual(await adapter.getProfile(), normalizeProfile(profile, policy));
     assert.deepEqual(await adapter.getResume(), normalizeResume(resume));
     assert.deepEqual(await adapter.getProjects(), [normalizeProject(project, policy)]);

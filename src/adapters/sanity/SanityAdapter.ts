@@ -2,8 +2,8 @@ import type { ContentAdapter } from '../../domain/repository.ts';
 import type { Profile, Project, Resume } from '../../domain/models.ts';
 import { slug } from '../../domain/validation.ts';
 import type { ContentPolicy } from '../../domain/validation.ts';
-import { mapProfile, mapProjects, mapResume } from './mapping.ts';
-import { profileQuery, projectQuery, projectsQuery, resumeQuery } from './queries.ts';
+import { mapProfile, mapProjects, mapResume, mapSiteSettings } from './mapping.ts';
+import { profileQuery, projectQuery, projectsQuery, resumeQuery, siteSettingsQuery } from './queries.ts';
 import { defaultSanityPolicy } from './policy.ts';
 
 /** Structural subset of @sanity/client, injectable without importing the SDK or Astro. */
@@ -22,6 +22,11 @@ export class SanityAdapter implements ContentAdapter {
 
   async getProfile(): Promise<Profile | null> {
     return mapProfile(await this.client.fetch(profileQuery), this.policy);
+  }
+
+  async getSiteSettings() {
+    const data = await this.client.fetch(siteSettingsQuery);
+    return mapSiteSettings(data, this.policy);
   }
 
   async getResume(): Promise<Resume | null> {

@@ -6,8 +6,9 @@ import { experimental_AstroContainer } from 'astro/container';
 import { load } from 'cheerio';
 import config from '../astro.config.mjs';
 import { portfolioDemo } from '../src/content/fixtures/portfolio-demo.ts';
-import { portfolioCopy } from '../src/config/portfolio.ts';
+import { HOME_PROJECT_LIMIT, portfolioCopy } from '../src/config/portfolio.ts';
 import { publication } from '../src/config/publication.ts';
+import { siteSettings } from './site-settings-fixture.mjs';
 
 const base = config.base.replace(/\/$/, '');
 
@@ -25,7 +26,6 @@ let NotFoundPage;
 let sitemap;
 let robots;
 let mitLicense;
-let publicationState;
 
 before(async () => {
   server = await createServer({
@@ -53,7 +53,6 @@ before(async () => {
   ({ GET: sitemap } = await server.ssrLoadModule('/src/pages/sitemap.xml.ts'));
   ({ GET: robots } = await server.ssrLoadModule('/src/pages/robots.txt.ts'));
   ({ GET: mitLicense } = await server.ssrLoadModule('/src/pages/licenses/bicksite-MIT.txt.ts'));
-  ({ publication: publicationState } = await server.ssrLoadModule('/src/config/publication.ts'));
   ({ state: portfolioState } = await server.ssrLoadModule('/src/content/portfolio-repository.ts'));
   container = await experimental_AstroContainer.create({ astroConfig: config });
 });
@@ -78,7 +77,7 @@ test('la home mostra una breve presentazione, link al CV e solo i progetti in ev
   assert.equal(html('[data-home-description]').text(),profile.shortBio);
   assert.equal(html('nav [aria-current=page]').attr('href'),`${base}/`);
   assert.equal(html('.home-actions .button').attr('href'),`${base}/cv/`);
-  assert.equal(html('.home-actions .text-link').attr('href'),'#progetti-in-evidenza');
+  assert.equal(html('.home-actions .text-link').attr('href'),`${base}/progetti/`);
   assert.deepEqual(html('.project-card h3').toArray().map(element=>html(element).text()), [projects[0].title, projects[2].title]);
   assert.equal(html('.home-portrait, main script, main b, a[href^="mailto:"], a[href^="tel:"]').length,0);
   assert.equal(html('.home-featured-heading > a').attr('href'),`${base}/progetti/`);
@@ -89,10 +88,25 @@ test('la home mostra una breve presentazione, link al CV e solo i progetti in ev
   for(const link of html('a[href^="#"]').toArray()) assert.equal(html(html(link).attr('href')).length,1);
 });
 
+test('la home mostra al massimo tre selezioni in ordine editoriale e l’archivio conserva tutti i progetti', async () => {
+  for (const featuredCount of [0, 1, HOME_PROJECT_LIMIT, HOME_PROJECT_LIMIT + 2]) {
+    const featured = Array.from({length: featuredCount}, (_, index) => ({
+      ...portfolioDemo.projects[0], id: `selection-${index}`, slug: `selection-${index}`, title: `Selezione ${index}`, featured: true,
+    }));
+    const excluded = {...portfolioDemo.projects[1], featured: false};
+    const projects = [excluded, ...featured];
+    const home = await render({portfolio: {projects}});
+    assert.deepEqual(home('.project-card h3').toArray().map(element => home(element).text()), featured.slice(0, HOME_PROJECT_LIMIT).map(project => project.title));
+    const archive = await render({portfolio: {projects}}, {page: ProjectsPage, path: '/progetti/'});
+    assert.deepEqual(archive('.project-card h2').toArray().map(element => archive(element).text()), projects.map(project => project.title));
+  }
+});
+
 test('la home rende l’immagine scelta con alt e didascalia, caricamento prioritario e testo letterale', async () => {
   const image={url:'https://cdn.sanity.io/images/bicktest/production/demo-800x600.png',alt:'Una foto <script>',caption:'Didascalia <b>letterale</b>'};
   const html=await render({portfolio:{profile:{...portfolioDemo.profile,image}}});
   assert.equal(html('.home-portrait img').length,1);
+  assert.equal(html('.home-portrait a, .home-portrait [data-image-zoom], .home-portrait .image-open-label').length,0);
   assert.equal(html('img').attr('src'),image.url);
   assert.equal(html('img').attr('alt'),image.alt);
   assert.equal(html('img').attr('loading'),'eager');
@@ -285,25 +299,26 @@ test('il CV omette recapiti privati, sezioni vuote e valori mancanti senza inven
 });
 
 
-test('le pagine informative condividono navigazione, crediti, social e il recapito privacy approvato', async () => {
-  const licenses = await render({}, {page: LicensesPage, path: '/licenze/'});
-  assert.equal(licenses('main h1').text(), publication.licenses.title);
+test('privacy e crediti leggono email, data e testi dal CMS senza social nel footer', async () => {
+  const licenses = await render({portfolio:{siteSettings}}, {page: LicensesPage, path: '/licenze/'});
+  assert.equal(licenses('main h1').text(), siteSettings.licenses.title);
   assert.equal(licenses('main a[href^="/fonts/"][href$="LICENSE.txt"]').length, 3);
-  assert.equal(licenses('main section').length, 4);
   assert.equal(licenses('main a[href="/licenses/bicksite-MIT.txt"]').length, 1);
   const license = mitLicense();
   assert.match(license.headers.get('Content-Type'), /text\/plain/);
   assert.equal(await license.text(), await (await import('node:fs/promises')).readFile(new URL('../LICENSE', import.meta.url), 'utf8'));
   assert.equal(licenses('footer a[href="/privacy/"]').text(), 'Privacy e cookie');
   assert.equal(licenses('footer a[href="/licenze/"]').text(), 'Licenze e crediti');
-  const privacy = await render({}, {page: PrivacyPage, path: '/privacy/'});
-  assert.equal(privacy('main h1').text(), publication.privacy.title);
+  const privacy = await render({portfolio:{siteSettings}}, {page: PrivacyPage, path: '/privacy/'});
+  assert.equal(privacy('main h1').text(), siteSettings.privacy.title);
   assert.equal(privacy('.information-draft, meta[name=robots]').length, 0);
-  assert.equal(privacy('.privacy-contact a').text(), publication.privacyEmail);
-  assert.equal(privacy('.privacy-contact a').attr('href'), `mailto:${encodeURIComponent(publication.privacyEmail)}`);
-  assert.deepEqual(privacy('footer nav[aria-label="Profili social"] a').toArray().map(element => ({label: privacy(element).text(), href: privacy(element).attr('href')})), publication.socials);
-  assert.equal(privacy('footer nav[aria-label="Profili social"] a[rel=me]').length, 2);
-  assert.equal(privacy('main section').length, 7);
+  assert.equal(privacy('.privacy-contact a').text(), siteSettings.privacyEmail);
+  assert.equal(privacy('.privacy-contact a').attr('href'), `mailto:${encodeURIComponent(siteSettings.privacyEmail)}`);
+  assert.equal(privacy('.information-updated').text(), `Ultimo aggiornamento: ${siteSettings.legalUpdated}`);
+  assert.equal(privacy('footer a[rel=me]').length, 0);
+  const modified = await render({portfolio:{siteSettings:{...siteSettings,privacyEmail:'changed@example.test',privacy:{...siteSettings.privacy,title:'Titolo aggiornato'}}}}, {page: PrivacyPage,path:'/privacy/'});
+  assert.equal(modified('main h1').text(), 'Titolo aggiornato');
+  assert.equal(modified('.privacy-contact a').text(), 'changed@example.test');
 });
 
 test('la pagina 404 usa link assoluti dalla radice anche per un percorso annidato sconosciuto', async () => {
@@ -316,18 +331,17 @@ test('la pagina 404 usa link assoluti dalla radice anche per un percorso annidat
   assert.equal(page('link[rel=icon]').attr('href'), '/favicon.svg');
 });
 
-test('un recapito privacy assente lascia l’informativa in bozza ed esclude la pagina dalla sitemap', async () => {
-  try {
-    publicationState.privacyEmail = '';
-    const page = await render({}, {page: PrivacyPage, path: '/privacy/'});
-    assert.equal(page('.information-draft').text(), publication.privacy.draft);
-    assert.equal(page('meta[name=robots]').attr('content'), 'noindex, nofollow');
-    assert.equal(page('a[href^="mailto:"]').length, 0);
-    const response = await sitemap({site: new URL(config.site)});
+test('informative assenti o incomplete restano in bozza ed escluse dalla sitemap', async () => {
+  for (const settings of [null, {...siteSettings,privacyEmail:''}, {...siteSettings,privacy:undefined}, {...siteSettings,privacy:{...siteSettings.privacy,sections:[]}}]) {
+    const page = await render({portfolio:{siteSettings:settings}}, {page:PrivacyPage,path:'/privacy/'});
+    assert.equal(page('.information-draft').length,1);
+    assert.equal(page('meta[name=robots]').attr('content'),'noindex, nofollow');
+    const response=await sitemap({site:new URL(config.site)});
     assert(!(await response.text()).includes('<loc>https://bickpenna.com/privacy/</loc>'));
-  } finally {
-    publicationState.privacyEmail = publication.privacyEmail;
   }
+  const licenses=await render({}, {page:LicensesPage,path:'/licenze/'});
+  assert.equal(licenses('.information-draft').length,1);
+  assert.equal(licenses('meta[name=robots]').attr('content'),'noindex, nofollow');
 });
 
 test('i metadati social condividono titolo, descrizione e URL canonico senza parametri di tracciamento', async () => {
@@ -346,11 +360,11 @@ test('robots dichiara la sitemap e la sitemap include solo le route indicizzabil
   assert.match(response.headers.get('Content-Type'), /text\/plain/);
   assert.equal(await response.text(), 'User-agent: *\nAllow: /\n\nSitemap: https://bickpenna.com/sitemap.xml\n');
   for (const projects of [[], portfolioDemo.projects]) {
-    portfolioState.data = {projects};
+    portfolioState.data = {projects,siteSettings};
     const response = await sitemap({site});
     assert.match(response.headers.get('Content-Type'), /application\/xml/);
     const xml = load(await response.text(), {xml: true});
-    const paths = publication.staticPaths.filter(path => path !== 'privacy/' || publication.privacyEmail);
+    const paths = publication.staticPaths.filter(path => path !== 'privacy/' || siteSettings.privacyEmail);
     assert.deepEqual(xml('loc').toArray().map(element => xml(element).text()), [...paths, ...projects.map(project => `progetti/${project.slug}/`)].map(path => new URL(path, site).href));
     assert.equal(xml('lastmod').length, 0);
   }
@@ -359,4 +373,76 @@ test('robots dichiara la sitemap e la sitemap include solo le route indicizzabil
   portfolioState.error = new Error('CMS non disponibile');
   await assert.rejects(() => sitemap({site}), /CMS non disponibile/);
   portfolioState.error = null;
+});
+
+
+test('social CMS in homepage e CV, titolo contatti modificabile e nessun social nel footer', async () => {
+  const socials=[{platform:'GitHub',handle:'profilo',url:'https://github.com/profilo',featured:true},{platform:'Altro',url:'https://example.test/',featured:false}];
+  const profile={...portfolioDemo.profile,socials,contactsTitle:'Restiamo in contatto'};
+  const home=await render({portfolio:{profile}});
+  assert.equal(home('.home-contacts h2').text(),'Restiamo in contatto');
+  assert.equal(home('.home-contacts a').length,1);
+  assert.equal(home('.home-contacts a').attr('href'),socials[0].url);
+  assert.equal(home('.home-contacts a').text(), 'GitHub');
+  assert.equal(home('.home-contacts a').hasClass('button'), true);
+  assert.equal(home('footer a[rel=me]').length,0);
+  const cv=await render({portfolio:{profile}}, {page:ResumePage,path:'/cv/'});
+  assert.equal(cv('.profile-contacts h2').text(),'Restiamo in contatto');
+  assert.equal(cv('.social-links a[rel=me]').length,2);
+  assert.deepEqual(cv('.social-links a').toArray().map(element => cv(element).text()), ['GitHub', 'Altro']);
+  for (const page of [home, cv]) {
+    assert.equal(page('.social-handle').length, 0);
+    assert.equal(page('.social-links').text().includes('↗'), false);
+    assert.equal(page('.social-links').text().includes(socials[0].handle), false);
+  }
+});
+
+test('le schede mantengono ordine manuale, categoria e colore CMS e un solo link senza zoom annidato', async () => {
+  const image={url:'https://cdn.sanity.io/images/bicktest/production/demo-800x600.png',alt:'Copertina'};
+  const projects=[{...portfolioDemo.projects[2],category:{id:'universita',title:'Università',color:'#dc2626'},gallery:[image]},{...portfolioDemo.projects[0],category:{id:'pro-bono',title:'Pro bono',color:'#15803d'}}];
+  const page=await render({portfolio:{projects}}, {page:ProjectsPage,path:'/progetti/'});
+  assert.deepEqual(page('.project-card h2').toArray().map(el=>page(el).text()),projects.map(p=>p.title));
+  assert.deepEqual(page('.category-tag').toArray().map(el=>{const label=page(el).clone();label.find('[aria-hidden=true]').remove();return label.text().trim();}),['Università','Pro bono']);
+  assert.equal(page('.category-tag .brand-asterisk[aria-hidden=true]').length, projects.length);
+  assert.match(page('.project-card').first().attr('style'), /--project-color: #dc2626/);
+  for(const card of page('.project-card').toArray()) {
+    assert.equal(page(card).find('a').length,1);
+    assert.equal(page(card).find('[data-image-zoom]').length,0);
+    assert.equal(page(card).find('.project-link').length,1);
+  }
+});
+
+test('i titoli CV sono editoriali e le voci rispettano gli array CMS', async () => {
+  const work=[{role:'Servizio Civile',organization:'Ente',isCurrent:false,highlights:[]}];
+  const volunteer=[{role:'Scrutatore',organization:'Comune',isCurrent:false,highlights:[]}];
+  const page=await render({portfolio:{resume:{work,volunteer,workTitle:'Lavoro',volunteerTitle:'Impegno civico'}}}, {page:ResumePage,path:'/cv/'});
+  assert.equal(page('#esperienze > h2').text(),'Lavoro');
+  assert.equal(page('#esperienze h3').text(),'Servizio Civile');
+  assert.equal(page('#volontariato > h2').text(),'Impegno civico');
+  assert.equal(page('#volontariato h3').text(),'Scrutatore');
+  const empty=await render({portfolio:{resume:{workTitle:'Lavoro'}}}, {page:ResumePage,path:'/cv/'});
+  assert.equal(empty('.empty-projects').length,1);
+});
+
+test('le competenze mantengono i nomi senza righe aggiuntive per i livelli', async () => {
+  const skills=[{name:'Haskell',level:'Elementi di base'},{name:'OCaml',level:'Elementi di base'},{name:'PostgreSQL',level:'Query avanzate e stored procedures'}];
+  const page=await render({portfolio:{resume:{skillGroups:[{category:'Linguaggi',items:skills}]}}}, {page:ResumePage,path:'/cv/'});
+  assert.deepEqual(page('.skill-group li').toArray().map(element=>page(element).text()), skills.map(skill=>skill.name));
+  assert.equal(page('.skill-group small').length,0);
+});
+
+test('il favicon scelto nel CMS è condiviso da pagine e 404, con formato PNG o SVG', async () => {
+  const routes=[[Page,'/'],[ResumePage,'/cv/'],[ProjectsPage,'/progetti/'],[PrivacyPage,'/privacy/'],[LicensesPage,'/licenze/'],[NotFoundPage,'/missing/']];
+  for(const mimeType of ['image/png','image/svg+xml']) {
+    const favicon={url:`https://cdn.sanity.io/images/bicktest/production/favicon-64x64.${mimeType==='image/png'?'png':'svg'}`,mimeType};
+    for(const [page,path] of routes) {
+      const result=await render({portfolio:{siteSettings:{...siteSettings,favicon}}},{page,path});
+      assert.equal(result('link[rel=icon]').length,1);
+      assert.equal(result('link[rel=icon]').attr('href'),favicon.url);
+      assert.equal(result('link[rel=icon]').attr('type'),mimeType);
+      assert.equal(result('link[rel=icon]').attr('sizes'),mimeType==='image/svg+xml'?'any':undefined);
+    }
+  }
+  const fallback=await render({portfolio:{siteSettings:{}}});
+  assert.equal(fallback('link[rel=icon]').attr('href'),'/favicon.svg');
 });

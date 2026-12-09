@@ -7,8 +7,8 @@ interface Props { profile: Profile | null; resume: Resume | null; }
 const { profile, resume } = Astro.props;
 const copy = portfolioCopy.resume;
 const sections = [
-  { id: 'esperienze', title: 'Lavoro', visible: !!resume?.work.length },
-  { id: 'volontariato', title: 'Volontariato', visible: !!resume?.volunteer.length },
+  { id: 'esperienze', title: resume?.workTitle ?? copy.work, visible: !!resume?.work.length },
+  { id: 'volontariato', title: resume?.volunteerTitle ?? copy.volunteer, visible: !!resume?.volunteer.length },
   { id: 'formazione', title: copy.education, visible: !!resume?.education.length },
   { id: 'certificazioni', title: 'Certificazioni', visible: !!resume?.licenses.length },
 ].filter((section) => section.visible);
@@ -17,8 +17,8 @@ const sections = [
   {profile && <section class="resume-about" aria-labelledby="profile-introduction-title"><p class="eyebrow green">QUALCOSA SU DI ME</p><h2 id="profile-introduction-title">Piacere, {profile.firstName}.</h2><p class="resume-lead">{profile.shortBio}</p>{profile.fullBio.map((paragraph) => <p>{paragraph}</p>)}</section>}
   {sections.length > 0 && <nav class="resume-index" aria-label="Sezioni del curriculum">{sections.map((section) => <a href={`#${section.id}`}>{section.title}</a>)}</nav>}
   {resume && <>
-    <ResumeTimeline id="esperienze" title={copy.work} items={resume.work} />
-    <ResumeTimeline id="volontariato" title={copy.volunteer} items={resume.volunteer} />
+    <ResumeTimeline id="esperienze" title={resume.workTitle ?? copy.work} items={resume.work} />
+    <ResumeTimeline id="volontariato" title={resume.volunteerTitle ?? copy.volunteer} items={resume.volunteer} />
     {resume.education.length > 0 && <section class="resume-section" id="formazione" aria-labelledby="education-title"><h2 id="education-title">{copy.education}</h2><div class="resume-timeline">{resume.education.map((item) => <article class="timeline-entry"><div class="timeline-top"><h3>{item.degree} · {item.fieldOfStudy}</h3><span class="period-label">{formatPeriod(item)}</span></div><p class="organization">{item.institution}</p>{item.department && <p class="experience-meta">{item.department}</p>}{item.notes && <p class="experience-summary">{item.notes}</p>}</article>)}</div></section>}
     {resume.licenses.length > 0 && <section class="resume-section" id="certificazioni" aria-labelledby="licenses-title"><h2 id="licenses-title">{copy.licenses}</h2><ul class="license-list">{resume.licenses.map((license) => <li><div><h3>{license.title}</h3>{license.issuer && <p>{license.issuer}</p>}</div>{license.year && <span class="period-label">{license.year}</span>}{license.notes && <p class="license-notes">{license.notes}</p>}</li>)}</ul></section>}
   </>}

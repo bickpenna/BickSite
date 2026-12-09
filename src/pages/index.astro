@@ -4,10 +4,10 @@ import HomeIntroduction from '../components/HomeIntroduction.astro';
 import ProjectList from '../components/ProjectList.astro';
 import EmptyProjects from '../components/EmptyProjects.astro';
 import { getPortfolioRepository, isPortfolioDemo, isPortfolioDraftPreview } from '../content/portfolio-repository';
-import { portfolioCopy } from '../config/portfolio';
+import { HOME_PROJECT_LIMIT, portfolioCopy } from '../config/portfolio';
 const repository = await getPortfolioRepository();
 const [profile, projects] = await Promise.all([repository.getProfile(), repository.getProjects()]);
-const featuredProjects = projects.filter((project) => project.featured);
+const featuredProjects = projects.filter((project) => project.featured).slice(0, HOME_PROJECT_LIMIT);
 const copy = portfolioCopy.home;
 const title = profile ? `${profile.firstName} ${profile.lastName}` : copy.title;
 ---

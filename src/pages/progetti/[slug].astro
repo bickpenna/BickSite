@@ -4,6 +4,7 @@ import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
 import ProjectVisual from '../../components/ProjectVisual.astro';
 import PortfolioFigure from '../../components/PortfolioFigure.astro';
 import ProjectStory from '../../components/ProjectStory.astro';
+import BrandAsterisk from '../../components/BrandAsterisk.astro';
 import { getPortfolioRepository, isPortfolioDemo, isPortfolioDraftPreview } from '../../content/portfolio-repository';
 import { slug as readProjectSlug } from '../../domain/validation';
 import { portfolioCopy } from '../../config/portfolio';
@@ -42,10 +43,11 @@ const sections = [
 ];
 ---
 <PortfolioLayout title={project.title} description={project.summary} demo={isPortfolioDemo} draftPreview={isPortfolioDraftPreview}>
-  <article class="project-detail" aria-labelledby="project-title">
+  <article class="project-detail" aria-labelledby="project-title" style={project.category ? `--project-color: ${project.category.color}` : undefined}>
     <a class="text-link archive-back" href={`${import.meta.env.BASE_URL}progetti/`}>{copy.back}</a>
     <header class="project-detail-header">
       <div class="project-heading">
+        {project.category && <p class="category-tag"><BrandAsterisk />{project.category.title}</p>}
         {project.tags.length > 0 && <p class="eyebrow green">{project.tags.join(' · ')}</p>}
         <h1 id="project-title"><mark>{project.title}</mark></h1>
         <p class="page-introduction">{project.summary}</p>

@@ -8,7 +8,7 @@ import { portfolioCopy } from '../config/portfolio';
 const repository = await getPortfolioRepository();
 const [profile, resume] = await Promise.all([repository.getProfile(), repository.getResume()]);
 const copy = portfolioCopy.resume;
-const hasContent = !!profile || !!resume && Object.values(resume).some((section) => section.length > 0);
+const hasContent = !!profile || !!resume && Object.values(resume).some((section) => Array.isArray(section) && section.length > 0);
 ---
 <PortfolioLayout title={copy.title} description={profile?.shortBio ?? copy.introduction} demo={isPortfolioDemo} draftPreview={isPortfolioDraftPreview}>
   <header class="resume-intro"><div><p class="eyebrow red">{copy.eyebrow}</p><h1>Il mio <mark>percorso.</mark></h1><p class="page-introduction">{copy.introduction}</p></div>{hasContent && <button class="button print-button" type="button" data-print-resume hidden>{copy.print}</button>}</header>

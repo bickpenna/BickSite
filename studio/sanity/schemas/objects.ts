@@ -41,7 +41,7 @@ const social = defineType({
   fields: [
     stringField('platform', 'Piattaforma', true), stringField('handle', 'Handle'),
     defineField({ name: 'url', title: 'URL', type: 'url', validation: (rule) => rule.required().uri({ scheme: ['https'], allowCredentials: false }) }),
-    defineField({ name: 'featured', title: 'In evidenza', type: 'boolean' }),
+    defineField({ name: 'featured', title: 'Mostra nella homepage', type: 'boolean', initialValue: true }),
   ],
 });
 

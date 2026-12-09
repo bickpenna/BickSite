@@ -1,11 +1,11 @@
 ---
 import ContentImage from './ContentImage.astro';
 import type { DisplayImage } from '../presentation/portfolio';
-interface Props { title: string; image?: DisplayImage; tone?: 'blue' | 'green' | 'red'; }
-const { title, image, tone = 'blue' } = Astro.props;
+interface Props { title: string; image?: DisplayImage; tone?: 'blue' | 'green' | 'red'; zoomable?: boolean; }
+const { title, image, tone = 'blue', zoomable = true } = Astro.props;
 ---
 <div class:list={['project-visual', `visual-${tone}`, { 'has-image': !!image }]}>
-  {image ? <ContentImage image={image} sizes="(max-width: 48rem) 100vw, 50vw" /> : <div class="project-drawing" aria-hidden="true">
+  {image ? <ContentImage image={image} sizes="(max-width: 48rem) 100vw, 50vw" zoomable={zoomable} /> : <div class="project-drawing" aria-hidden="true">
     <div class="drawing-toolbar"><span>un’idea prende forma</span><span class="drawing-cross">+</span></div>
     <div class="drawing-body"><span class="drawing-label">APPUNTI DI PROGETTO</span><span class="drawing-title">{title}</span><div class="drawing-lines"><i></i><i></i></div><div class="drawing-blocks"><span></span><span></span><span></span></div></div>
     <span class="drawing-scribble">fatto con cura *</span>

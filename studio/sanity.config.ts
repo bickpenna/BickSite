@@ -7,7 +7,7 @@ const dataset = process.env.SANITY_STUDIO_DATASET;
 if (!projectId || !dataset) {
   throw new Error('Configurare SANITY_STUDIO_PROJECT_ID e SANITY_STUDIO_DATASET prima di avviare lo Studio.');
 }
-const singletons = new Set(['portfolioProfile', 'portfolioResume']);
+const singletons = new Set(['portfolioProfile', 'portfolioResume', 'portfolioSiteSettings']);
 
 export default defineConfig({
   name: 'bicksite',
@@ -19,6 +19,8 @@ export default defineConfig({
       S.listItem().title('Profilo e homepage').id('portfolioProfile').child(S.document().schemaType('portfolioProfile').documentId('portfolioProfile')),
       S.listItem().title('Curriculum').id('portfolioResume').child(S.document().schemaType('portfolioResume').documentId('portfolioResume')),
       S.documentTypeListItem('portfolioProject').title('Progetti'),
+      S.documentTypeListItem('portfolioProjectCategory').title('Categorie e colori'),
+      S.listItem().title('Impostazioni del sito').id('portfolioSiteSettings').child(S.document().schemaType('portfolioSiteSettings').documentId('portfolioSiteSettings')),
     ]),
   })],
   schema: {

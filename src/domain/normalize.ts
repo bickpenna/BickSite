@@ -1,6 +1,7 @@
 import type { Contact, Education, Experience, Language, License, PortfolioImage, Profile, Project, ProjectStorySection, Resume, SkillGroup, Social } from './models.ts';
 import { boolean, defaultContentPolicy, httpsUrl, list, optional, optionalBoolean, optionalText, optionalUrl, period, record, slug, text, texts, year } from './validation.ts';
 import type { ContentPolicy } from './validation.ts';
+import { normalizeProjectCategory } from './site-settings.ts';
 
 export function normalizeContact(value: unknown, email = false): Contact {
   const entry = record(value, 'contact');
@@ -41,6 +42,7 @@ export function normalizeProfile(value: unknown, policy: ContentPolicy = default
       ...optional('phone', contacts.phone == null ? undefined : normalizeContact(contacts.phone)),
     },
     socials: list(entry.socials, 'socials').map((item) => normalizeSocial(item, policy)),
+    ...optional('contactsTitle', optionalText(entry.contactsTitle, 'contactsTitle')),
   };
 }
 
@@ -103,6 +105,8 @@ export function normalizeLicense(value: unknown): License {
 export function normalizeResume(value: unknown): Resume {
   const entry = record(value, 'resume');
   return {
+    ...optional('workTitle', optionalText(entry.workTitle, 'workTitle')),
+    ...optional('volunteerTitle', optionalText(entry.volunteerTitle, 'volunteerTitle')),
     work: list(entry.work, 'work').map(normalizeExperience),
     volunteer: list(entry.volunteer, 'volunteer').map(normalizeExperience),
     education: list(entry.education, 'education').map(normalizeEducation),
@@ -141,6 +145,7 @@ export function normalizeProject(value: unknown, policy: ContentPolicy = default
     title: text(entry.title, 'project.title'),
     slug: slug(entry.slug),
     summary: text(entry.summary, 'project.summary'),
+    ...optional('category', entry.category == null ? undefined : normalizeProjectCategory(entry.category)),
     ...optional('description', entry.description == null ? undefined : texts(entry.description, 'description')),
     ...optional('story', entry.story == null ? undefined : list(entry.story, 'project.story').map((section) => normalizeProjectStorySection(section, policy))),
     ...optional('role', optionalText(entry.role, 'project.role')),

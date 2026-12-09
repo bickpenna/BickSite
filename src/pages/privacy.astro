@@ -1,4 +1,5 @@
 ---
+import SiteLink from '../components/SiteLink.astro';
 import InformationLayout from '../layouts/InformationLayout.astro';
 import { getPortfolioRepository, isPortfolioDraftPreview } from '../content/portfolio-repository';
 const settings = await (await getPortfolioRepository()).getSiteSettings();
@@ -6,6 +7,6 @@ const copy = settings?.privacy?.sections.length ? settings.privacy : undefined;
 const email = settings?.privacyEmail;
 ---
 <InformationLayout title={copy?.title ?? 'Privacy e cookie'} description={copy?.description ?? 'L’informativa è in preparazione.'} sections={copy?.sections} updated={settings?.legalUpdated} noindex={!email || !copy} draftPreview={isPortfolioDraftPreview} siteSettings={settings}>
-  {email && <p class="privacy-contact">Per le richieste sulla privacy: <a href={`mailto:${encodeURIComponent(email)}`}>{email}</a>.</p>}
+  {email && <p class="privacy-contact">Per le richieste sulla privacy: <SiteLink href={`mailto:${encodeURIComponent(email)}`}>{email}</SiteLink>.</p>}
   {(!email || !copy) && <aside class="information-draft" aria-label="Informativa in bozza">L’informativa e il recapito per la privacy sono in preparazione.</aside>}
 </InformationLayout>

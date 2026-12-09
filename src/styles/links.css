@@ -1,0 +1,30 @@
+/* Destination determines the accent; hover never replaces its meaning. */
+a[data-link-kind] {
+  --link-color: var(--highlight-pink);
+  color: var(--ink-blue);
+  text-decoration: none;
+}
+a[data-link-kind="section"] { --link-color: var(--highlight-green); }
+a[data-link-kind="external"] { --link-color: var(--highlight-yellow); }
+a[data-link-kind] > .link-label {
+  text-decoration: underline;
+  text-decoration-color: var(--link-color);
+  text-decoration-thickness: .38em;
+  text-underline-offset: -.15em;
+  text-decoration-skip-ink: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+a[data-link-kind]:is(:hover, :focus-visible) > .link-label {
+  background-color: var(--highlight-blue);
+}
+a.button[data-link-kind] { background: var(--link-color); color: var(--ink-blue); }
+a.button[data-link-kind] > .link-label { text-decoration: none; }
+a.button[data-link-kind]:is(:hover, :focus-visible) { background: var(--highlight-blue); }
+
+/* A card has one destination; its title and category keep their original style. */
+.archive-card:is(:hover, :focus-within) .project-link > .link-label {
+  background-color: var(--highlight-blue);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}

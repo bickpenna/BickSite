@@ -1,6 +1,7 @@
 ---
+import SiteLink from './SiteLink.astro';
 import type { Social } from '../domain/models';
 interface Props { socials: Social[]; }
 const { socials } = Astro.props;
 ---
-{socials.length > 0 && <ul class="social-links" aria-label="Profili social">{socials.map((social) => <li><a class="button button-small button-subtle" href={social.url} rel="me">{social.platform}</a></li>)}</ul>}
+{socials.length > 0 && <ul class="social-links" aria-label="Profili social">{socials.map((social) => <li><SiteLink class="button button-small button-subtle" href={social.url} rel="me">{social.platform}</SiteLink></li>)}</ul>}

@@ -7,6 +7,6 @@ const Tag = zoomable ? 'a' : 'div';
 ---
 <Tag class:list={['portfolio-image-link', {'image-zoom': zoomable}]} href={zoomable ? image.src : undefined} data-image-zoom={zoomable ? '' : undefined} data-image-caption={zoomable ? caption : undefined} aria-haspopup={zoomable ? 'dialog' : undefined} aria-label={zoomable ? `${portfolioCopy.images.open}: ${image.alt}` : undefined}>
   <img class:list={{ 'full-size': fullSize }} src={image.src} srcset={image.srcSet} sizes={sizes} width={image.width} height={image.height} alt={image.alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />
-  {zoomable && <span class="image-open-label" aria-hidden="true">{portfolioCopy.images.open}<span>↗</span></span>}
+  {zoomable && <span class="image-open-label" aria-hidden="true">{portfolioCopy.images.open}</span>}
 </Tag>
 <style>.image-zoom { width: 100%; } img { display: block; width: 100%; height: auto; max-height: 22rem; object-fit: contain; } img.full-size { max-height: none; }</style>

@@ -1,0 +1,29 @@
+---
+import BrandAsterisk from './BrandAsterisk.astro';
+import SiteLink from './SiteLink.astro';
+
+interface Props {
+  targetId: string;
+  label: string;
+}
+
+const { targetId, label } = Astro.props;
+---
+<SiteLink class="section-link" href={`#${targetId}`}><BrandAsterisk slot="marker" />{label}</SiteLink>
+
+<style>
+  .section-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: 2.75rem;
+    padding-block: var(--space-xs);
+    font: 1.125rem/1.35 var(--font-body);
+    overflow-wrap: anywhere;
+  }
+  .section-link :global(.brand-asterisk) {
+    flex-shrink: 0;
+    font-size: 1.5em;
+    line-height: .7;
+  }
+</style>

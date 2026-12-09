@@ -1,6 +1,7 @@
 ---
 import type { Profile, Resume } from '../domain/models';
 import ResumeTimeline from './ResumeTimeline.astro';
+import SectionLink from './SectionLink.astro';
 import { portfolioCopy } from '../config/portfolio';
 import { formatPeriod } from '../presentation/portfolio';
 interface Props { profile: Profile | null; resume: Resume | null; }
@@ -15,7 +16,7 @@ const sections = [
 ---
 <div class="resume-body">
   {profile && <section class="resume-about" aria-labelledby="profile-introduction-title"><p class="eyebrow green">QUALCOSA SU DI ME</p><h2 id="profile-introduction-title">Piacere, {profile.firstName}.</h2><p class="resume-lead">{profile.shortBio}</p>{profile.fullBio.map((paragraph) => <p>{paragraph}</p>)}</section>}
-  {sections.length > 0 && <nav class="resume-index" aria-label="Sezioni del curriculum">{sections.map((section) => <a href={`#${section.id}`}>{section.title}</a>)}</nav>}
+  {sections.length > 0 && <nav class="resume-index" aria-label="Sezioni del curriculum">{sections.map((section) => <SectionLink targetId={section.id} label={section.title} />)}</nav>}
   {resume && <>
     <ResumeTimeline id="esperienze" title={resume.workTitle ?? copy.work} items={resume.work} />
     <ResumeTimeline id="volontariato" title={resume.volunteerTitle ?? copy.volunteer} items={resume.volunteer} />

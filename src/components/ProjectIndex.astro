@@ -1,0 +1,31 @@
+---
+import SectionLink from './SectionLink.astro';
+import { portfolioCopy } from '../config/portfolio';
+
+interface Props {
+  sections: readonly { id: string; label: string }[];
+}
+const { sections } = Astro.props;
+const copy = portfolioCopy.projects;
+---
+{sections.length > 1 && <nav class="project-index" aria-label={copy.pageIndex}>
+  <details class="project-chapters">
+    <summary>
+      <span class="project-chapters-label">{copy.pageIndex}</span>
+      <span class="project-chapters-chevron" aria-hidden="true"></span>
+    </summary>
+    <ul class="project-index-links" role="list">{sections.map((section) => <li><SectionLink targetId={section.id} label={section.label} /></li>)}</ul>
+  </details>
+</nav>}
+
+<style>
+  .project-chapters { flex-basis: 100%; min-width: 0; }
+  summary { display: flex; align-items: center; gap: var(--space-sm); min-height: 2.75rem; padding-block: var(--space-sm); color: var(--ink-blue); font: 1.125rem/1.35 var(--font-body); cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary:is(:hover, :focus-visible) .project-chapters-label { background: var(--highlight-blue); }
+  .project-chapters-chevron { flex-shrink: 0; width: .65rem; height: .65rem; margin-right: var(--space-xs); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
+  details[open] .project-chapters-chevron { transform: rotate(-135deg); }
+  .project-index-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs) var(--space-lg); list-style: none; padding: var(--space-sm) 0 0; margin: 0; }
+  .project-index-links li { min-width: 0; }
+  @media (max-width: 48rem) { .project-index-links { grid-template-columns: 1fr; } }
+</style>

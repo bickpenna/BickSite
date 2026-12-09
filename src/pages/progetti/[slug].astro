@@ -1,10 +1,14 @@
 ---
+import SiteLink from '../../components/SiteLink.astro';
+import InlineLinks from '../../components/InlineLinks.astro';
 import type { Project } from '../../domain/models';
 import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
 import ProjectVisual from '../../components/ProjectVisual.astro';
 import PortfolioFigure from '../../components/PortfolioFigure.astro';
 import ProjectStory from '../../components/ProjectStory.astro';
 import BrandAsterisk from '../../components/BrandAsterisk.astro';
+import ProjectIndex from '../../components/ProjectIndex.astro';
+import { projectChapterId } from '../../presentation/portfolio';
 import { getPortfolioRepository, isPortfolioDemo, isPortfolioDraftPreview } from '../../content/portfolio-repository';
 import { slug as readProjectSlug } from '../../domain/validation';
 import { portfolioCopy } from '../../config/portfolio';
@@ -30,28 +34,32 @@ const comparison = project.redesignComparison;
 const cover = project.gallery[0];
 const screens = project.gallery.slice(1);
 const hasDescription = !!project.description?.length;
-const hasStory = !!project.story?.length;
+const story = project.story ?? [];
+const hasStory = story.length > 0;
 const links = [
   { url: project.links.liveUrl, label: copy.live },
   { url: project.links.repoUrl, label: copy.repository },
   { url: project.links.demoUrl, label: copy.demo },
 ].filter((link) => link.url);
-const sections = [
-  ...(hasStory ? [{ id: 'project-story', label: copy.description }] : hasDescription ? [{ id: 'project-description', label: copy.description }] : []),
+const sections = hasStory ? story.flatMap((section, index) => [
+  { id: projectChapterId(index), label: section.title },
+  ...(index === 0 && comparison ? [{ id: 'project-comparison', label: copy.comparison }] : []),
+]) : [
+  ...(hasDescription ? [{ id: 'project-description', label: copy.description }] : []),
   ...(comparison ? [{ id: 'project-comparison', label: copy.comparison }] : []),
   ...(!hasStory && screens.length ? [{ id: 'project-gallery', label: copy.gallery }] : []),
 ];
 ---
 <PortfolioLayout title={project.title} description={project.summary} demo={isPortfolioDemo} draftPreview={isPortfolioDraftPreview}>
   <article class="project-detail" aria-labelledby="project-title" style={project.category ? `--project-color: ${project.category.color}` : undefined}>
-    <a class="text-link archive-back" href={`${import.meta.env.BASE_URL}progetti/`}>{copy.back}</a>
+    <SiteLink class="text-link archive-back" href={`${import.meta.env.BASE_URL}progetti/`}>{copy.back}</SiteLink>
     <header class="project-detail-header">
       <div class="project-heading">
         {project.category && <p class="category-tag"><BrandAsterisk />{project.category.title}</p>}
         {project.tags.length > 0 && <p class="eyebrow green">{project.tags.join(' · ')}</p>}
         <h1 id="project-title"><mark>{project.title}</mark></h1>
         <p class="page-introduction">{project.summary}</p>
-        {links.length > 0 && <div class="project-destinations">{links.map((link, index) => <a class:list={[index === 0 ? 'button' : 'text-link']} href={link.url}>{link.label}<span aria-hidden="true"> ↗</span></a>)}</div>}
+        {links.length > 0 && <div class="project-destinations">{links.map((link, index) => <SiteLink class:list={[index === 0 ? 'button' : 'text-link']} href={link.url!}>{link.label}</SiteLink>)}</div>}
       </div>
       {(project.role || project.year) && <dl class="project-facts">
         {project.role && <div><dt>{copy.role}</dt><dd>{project.role}</dd></div>}
@@ -61,14 +69,14 @@ const sections = [
     <div class="project-cover">
       {cover ? <PortfolioFigure image={cover} eager sizes="(max-width: 48rem) 100vw, 85vw" /> : <ProjectVisual title={project.title} />}
     </div>
-    {sections.length > 1 && <nav class="project-index" aria-label={copy.pageIndex}>{sections.map((section) => <a href={`#${section.id}`}>{section.label}<span aria-hidden="true"> ↓</span></a>)}</nav>}
+    <ProjectIndex sections={sections} />
     <div class="project-story">
-      {hasStory && <ProjectStory sections={project.story ?? []} comparison={comparison} />}
+      {hasStory && <ProjectStory sections={story} comparison={comparison} />}
       {!hasStory && hasDescription && <section id="project-description" class="project-overview" aria-labelledby="project-description-title">
         <div><p class="eyebrow red">{copy.overviewEyebrow}</p><h2 id="project-description-title">{copy.designChoices}</h2></div>
         <details class="project-description project-story-details">
           <summary>{copy.readStory}<span aria-hidden="true">+</span></summary>
-          <div class="project-longform">{project.description?.map((paragraph) => <p>{paragraph}</p>)}</div>
+          <div class="project-longform">{project.description?.map((paragraph) => <p><InlineLinks text={paragraph} /></p>)}</div>
         </details>
       </section>}
       {!hasStory && comparison && <section id="project-comparison" class="project-comparison" aria-labelledby="comparison-title">
@@ -87,6 +95,6 @@ const sections = [
       <summary>{copy.technicalDetails}<span aria-hidden="true">+</span></summary>
       <div><h2>{copy.stack}</h2><ul class="tags">{project.stack.map((item) => <li>{item}</li>)}</ul></div>
     </details>}
-    <footer class="project-return"><a class="text-link" href={`${import.meta.env.BASE_URL}progetti/`}>{copy.back}</a></footer>
+    <footer class="project-return"><SiteLink class="text-link" href={`${import.meta.env.BASE_URL}progetti/`}>{copy.back}</SiteLink></footer>
   </article>
 </PortfolioLayout>

@@ -3,6 +3,8 @@ import { paragraphsField, stringField, stringsField } from './objects';
 import { validateRequiredText, validateSlug, validateYear } from './validation';
 import { HOME_PROJECT_LIMIT } from '../../../src/config/portfolio.ts';
 
+const paragraphLinkHelp = 'Link nel testo: [Curriculum](/cv/), [In questa pagina](#id-della-sezione), [Sito esterno](https://dominio-autorizzato.it/). Rosa: altra pagina; verde: stessa pagina; giallo: esterno. I domini esterni devono essere autorizzati nella configurazione del sito. HTML e Markdown completo non sono abilitati.';
+
 export const portfolioProject = defineType({
   name: 'portfolioProject', title: 'Progetto', type: 'document',
   fields: [
@@ -11,10 +13,10 @@ export const portfolioProject = defineType({
     defineField({ name: 'slug', title: 'Percorso', type: 'slug', options: { source: 'title', maxLength: 96 }, validation: (rule) => rule.required().custom(validateSlug) }),
     defineField({ name: 'summary', title: 'Riepilogo', type: 'text', validation: (rule) => rule.required().custom(validateRequiredText) }),
     defineField({ name: 'category', title: 'Categoria e colore', type: 'reference', to: [{ type: 'portfolioProjectCategory' }], validation: rule => rule.required(), description: 'Il nome e il colore vengono dalla categoria: modificarla aggiorna tutti i progetti collegati.' }),
-    { ...paragraphsField('description', 'Descrizione semplice · paragrafi'), hidden: ({ document }) => !!document && Array.isArray(document.story) && document.story.length > 0 },
+    { ...paragraphsField('description', 'Descrizione semplice · paragrafi'), description: paragraphLinkHelp, hidden: ({ document }) => !!document && Array.isArray(document.story) && document.story.length > 0 },
     defineField({ name: 'story', title: 'Racconto illustrato', type: 'array', description: 'Ogni sezione unisce un titolo, i suoi paragrafi e le immagini pertinenti. Trascina le sezioni per riordinarle.', of: [defineArrayMember({
       name: 'projectStorySection', title: 'Sezione del racconto', type: 'object',
-      fields: [stringField('title', 'Titolo', true), paragraphsField('paragraphs', 'Testo'), defineField({ name: 'images', title: 'Immagini di questa sezione', type: 'array', of: [defineArrayMember({ type: 'portfolioImage' })] })],
+      fields: [stringField('title', 'Titolo', true), { ...paragraphsField('paragraphs', 'Testo'), description: paragraphLinkHelp }, defineField({ name: 'images', title: 'Immagini di questa sezione', type: 'array', of: [defineArrayMember({ type: 'portfolioImage' })] })],
       preview: { select: { title: 'title', media: 'images.0' } },
     })] }),
     stringField('role', 'Ruolo'),

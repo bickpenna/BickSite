@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { classifyLink } from '../presentation/links';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'href'> { href: string; }
+const { href, ...attributes } = Astro.props;
+const kind = classifyLink(href, { currentUrl: Astro.url, siteUrl: Astro.site ?? Astro.url });
+---
+<a {...attributes} href={href} data-link-kind={kind}><slot name="marker" /><span class="link-label"><slot /></span></a>

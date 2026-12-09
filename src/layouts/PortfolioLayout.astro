@@ -1,4 +1,5 @@
 ---
+import SiteLink from '../components/SiteLink.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import ImageViewer from '../components/ImageViewer.astro';
@@ -8,6 +9,7 @@ import { getPortfolioRepository } from '../content/portfolio-repository';
 import type { SiteSettings } from '../domain/models';
 import '../styles/global.css';
 import '../styles/portfolio.css';
+import '../styles/links.css';
 interface Props { title: string; description: string; demo?: boolean; draftPreview?: boolean; noindex?: boolean; errorPage?: boolean; siteSettings?: SiteSettings | null; }
 const { title, description, demo = false, draftPreview = false, noindex = false, errorPage = false, siteSettings: suppliedSettings } = Astro.props;
 const settings = suppliedSettings === undefined ? await (await getPortfolioRepository()).getSiteSettings() : suppliedSettings;
@@ -50,7 +52,7 @@ const links = [
     {(previewNotice || noindex) && <meta name="robots" content="noindex, nofollow" />}
   </head>
   <body class="portfolio-shell">
-    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <SiteLink class="skip-link" href="#contenuto">Vai al contenuto</SiteLink>
     <SiteHeader brand={portfolioCopy.brand} links={links} />
     {previewNotice && <aside class="demo-notice"><div class="container">{previewNotice}</div></aside>}
     <main class="container" id="contenuto" tabindex="-1"><slot /></main>

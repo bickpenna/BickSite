@@ -2,6 +2,9 @@ import type { Period, PortfolioImage, Project, ProjectCategory } from '../domain
 import { portfolioCopy } from '../config/portfolio.ts';
 
 export interface DisplayImage { src: string; alt: string; srcSet?: string; width?: number; height?: number; }
+export function projectChapterId(index: number): string {
+  return `case-chapter-${index}`;
+}
 export interface ProjectCardModel {
   title: string; slug: string; summary: string; role?: string; technologies: readonly string[];
   year?: string; tags?: readonly string[]; featured?: boolean; image?: DisplayImage;

@@ -26,6 +26,7 @@ let NotFoundPage;
 let sitemap;
 let robots;
 let mitLicense;
+let InlineLinks;
 
 before(async () => {
   server = await createServer({
@@ -47,6 +48,7 @@ before(async () => {
   ({ default: ProjectsPage } = await server.ssrLoadModule('/src/pages/progetti/index.astro'));
   ({ default: ProjectPage, getStaticPaths } = await server.ssrLoadModule('/src/pages/progetti/[slug].astro'));
   ({ default: ResumePage } = await server.ssrLoadModule('/src/pages/cv.astro'));
+  ({ default: InlineLinks } = await server.ssrLoadModule('/src/components/InlineLinks.astro'));
   ({ default: PrivacyPage } = await server.ssrLoadModule('/src/pages/privacy.astro'));
   ({ default: LicensesPage } = await server.ssrLoadModule('/src/pages/licenze.astro'));
   ({ default: NotFoundPage } = await server.ssrLoadModule('/src/pages/404.astro'));
@@ -77,6 +79,7 @@ test('la home mostra una breve presentazione, link al CV e solo i progetti in ev
   assert.equal(html('[data-home-description]').text(),profile.shortBio);
   assert.equal(html('nav [aria-current=page]').attr('href'),`${base}/`);
   assert.equal(html('.home-actions .button').attr('href'),`${base}/cv/`);
+  assert.equal(html('.home-actions .button').attr('data-link-kind'),'page');
   assert.equal(html('.home-actions .text-link').attr('href'),`${base}/progetti/`);
   assert.deepEqual(html('.project-card h3').toArray().map(element=>html(element).text()), [projects[0].title, projects[2].title]);
   assert.equal(html('.home-portrait, main script, main b, a[href^="mailto:"], a[href^="tel:"]').length,0);
@@ -228,7 +231,18 @@ test('il racconto illustrato inserisce le immagini nel testo conservando ordine 
   assert.equal(flow.eq(3).text(), 'Il racconto prosegue dopo la foto');
   assert.equal(html('.project-gallery, .project-story-details, main script, main b').length, 0);
   assert.equal(html('.project-comparison figure').length, 2);
-  assert.equal(html('.project-index a[href="#project-story"]').length, 1);
+  assert.equal(html('.project-index a[href="#project-story"]').length, 0);
+  assert.equal(html('.project-chapters[open]').length, 0);
+  assert.equal(html('.project-chapters-label').text(), portfolioCopy.projects.pageIndex);
+  assert.equal(html('.project-index > a').length, 0);
+  assert.equal(html('.project-chapters > ul').length, 1);
+  assert.equal(html('.project-chapters a').length, html('.project-index a').length);
+  assert.deepEqual(html('.project-index-links a .link-label').map((_, a) => html(a).text()).get(), [project.story[0].title, portfolioCopy.projects.comparison, project.story[1].title]);
+  assert.deepEqual(html('.project-index-links a').map((_, a) => html(a).attr('href')).get(), ['#case-chapter-0', '#project-comparison', '#case-chapter-1']);
+  for (const anchor of html('.project-index-links a').toArray()) {
+    assert.equal(html(anchor).attr('data-link-kind'), 'section');
+    assert.equal(html(html(anchor).attr('href')).length, 1);
+  }
 });
 
 test('un progetto mancante o uno slug non valido restituisce 404 e il dettaglio rilegge le modifiche', async () => {
@@ -445,4 +459,48 @@ test('il favicon scelto nel CMS è condiviso da pagine e 404, con formato PNG o 
   }
   const fallback=await render({portfolio:{siteSettings:{}}});
   assert.equal(fallback('link[rel=icon]').attr('href'),'/favicon.svg');
+});
+
+test('i link inline condividono la destinazione visiva e lasciano HTML e URL pericolosi come testo', async () => {
+  const text = '[CV](/cv/) · [Qui](#formazione) · [Esterno](https://example.test/) · [No](javascript:alert) <script>alert(1)</script>';
+  const html = await render({}, {page: InlineLinks, path:'/cv/', props:{text, linkHosts:['example.test']}});
+  assert.deepEqual(html('a').toArray().map(a => [html(a).attr('href'), html(a).attr('data-link-kind')]), [
+    ['/cv/', 'page'], ['#formazione', 'section'], ['https://example.test/', 'external'],
+  ]);
+  assert.deepEqual(html('.link-label').map((_, span) => html(span).text()).get(), ['CV', 'Qui', 'Esterno']);
+  assert.equal(html('script, img, iframe, a[href^="javascript:"]').length, 0);
+  assert(html.root().text().includes('[No](javascript:alert) <script>alert(1)</script>'));
+});
+
+test('descrizione semplice e racconto illustrato rendono i link senza creare collegamenti nelle schede', async () => {
+  const paragraph = 'Leggi [il CV](/cv/) oppure torna [al titolo](#project-title).';
+  const project = {...portfolioDemo.projects[0], description:[paragraph], summary:'Riepilogo senza link'};
+  const description = await render({portfolio:{projects:[project]}}, {page:ProjectPage,path:`/progetti/${project.slug}/`});
+  assert.equal(description('.project-longform a[data-link-kind="page"]').text(), 'il CV');
+  assert.equal(description('.project-longform a[data-link-kind="section"]').text(), 'al titolo');
+  const story = {...project, story:[{title:'Il percorso', paragraphs:[paragraph, paragraph], images:[]}]};
+  const detail = await render({portfolio:{projects:[story]}}, {page:ProjectPage,path:`/progetti/${project.slug}/`});
+  assert.equal(detail('.case-chapter-text a').length, 4);
+  const listing = await render({portfolio:{projects:[story]}}, {page:ProjectsPage,path:'/progetti/'});
+  assert.equal(listing('.project-card a').length, 1);
+  assert.equal(listing('.project-card a').attr('data-link-kind'), 'page');
+  const resume = await render({portfolio:portfolioDemo}, {page:ResumePage,path:'/cv/'});
+  assert(resume('.resume-index a').length > 0);
+  assert.equal(resume('.resume-index a:not([data-link-kind="section"])').length, 0);
+  assert.equal(resume('.resume-index a .brand-asterisk[aria-hidden="true"]').length, resume('.resume-index a').length);
+});
+
+test('l’indice dei capitoli appare anche senza confronto e omette elenchi vuoti o ridondanti', async () => {
+  const chapter = {title:'Un capitolo', paragraphs:['Un paragrafo'], images:[]};
+  const project = {...portfolioDemo.projects[0], description:[], gallery:[], story:[chapter, {...chapter, title:'Il risultato'}]};
+  const detail = await render({portfolio:{projects:[project]}}, {page:ProjectPage,path:`/progetti/${project.slug}/`});
+  assert.equal(detail('.project-index > a').length, 0);
+  assert.equal(detail('.project-index-links a').length, 2);
+  assert.deepEqual(detail('.project-index-links a').map((_, a) => detail(a).attr('href')).get(), ['#case-chapter-0', '#case-chapter-1']);
+  const single = {...project, story:[chapter]};
+  const singlePage = await render({portfolio:{projects:[single]}}, {page:ProjectPage,path:`/progetti/${single.slug}/`});
+  assert.equal(singlePage('.project-index, .project-chapters').length, 0);
+  const empty = {...project, story:[]};
+  const emptyPage = await render({portfolio:{projects:[empty]}}, {page:ProjectPage,path:`/progetti/${empty.slug}/`});
+  assert.equal(emptyPage('.project-index, .project-chapters').length, 0);
 });

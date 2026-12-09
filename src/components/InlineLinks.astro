@@ -1,0 +1,9 @@
+---
+import { parseInlineLinks } from '../presentation/links';
+import SiteLink from './SiteLink.astro';
+
+interface Props { text: string; linkHosts?: readonly string[]; }
+const { text, linkHosts = (import.meta.env.PORTFOLIO_LINK_HOSTS ?? '').split(',').map((host: string) => host.trim()).filter(Boolean) } = Astro.props;
+const parts = parseInlineLinks(text, { currentUrl: Astro.url, siteUrl: Astro.site ?? Astro.url, linkHosts });
+---
+{parts.map((part) => part.type === 'link' ? <SiteLink href={part.href}>{part.text}</SiteLink> : part.text)}

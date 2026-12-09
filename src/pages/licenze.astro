@@ -1,5 +1,9 @@
 ---
 import InformationLayout from '../layouts/InformationLayout.astro';
-import { publication } from '../config/publication';
+import { getPortfolioRepository, isPortfolioDraftPreview } from '../content/portfolio-repository';
+const settings = await (await getPortfolioRepository()).getSiteSettings();
+const copy = settings?.licenses?.sections.length ? settings.licenses : undefined;
 ---
-<InformationLayout {...publication.licenses} />
+<InformationLayout title={copy?.title ?? 'Licenze e crediti'} description={copy?.description ?? 'I crediti sono in preparazione.'} sections={copy?.sections} updated={settings?.legalUpdated} noindex={!copy} draftPreview={isPortfolioDraftPreview} siteSettings={settings}>
+  {!copy && <aside class="information-draft">I crediti sono in preparazione.</aside>}
+</InformationLayout>

@@ -22,6 +22,7 @@ export interface Profile {
   location: { city: string; region?: string; country?: string };
   contacts: { email?: Contact; phone?: Contact };
   socials: Social[];
+  contactsTitle?: string;
 }
 
 export interface Period {
@@ -67,6 +68,8 @@ export interface License {
 }
 
 export interface Resume {
+  workTitle?: string;
+  volunteerTitle?: string;
   work: Experience[];
   volunteer: Experience[];
   education: Education[];
@@ -93,6 +96,7 @@ export interface Project {
   title: string;
   slug: string;
   summary: string;
+  category?: ProjectCategory;
   description?: string[];
   story?: ProjectStorySection[];
   role?: string;
@@ -106,7 +110,14 @@ export interface Project {
 }
 
 export interface PortfolioData {
+  siteSettings?: SiteSettings | null;
   profile?: Profile | null;
   resume?: Resume | null;
   projects?: Project[];
 }
+
+export interface ProjectCategory { id: string; title: string; color: string; }
+export interface InformationSection { id: string; title: string; paragraphs: string[]; links: { label: string; href: string }[]; }
+export interface InformationPage { title: string; description: string; sections: InformationSection[]; }
+export interface Favicon { url: string; mimeType: 'image/png' | 'image/svg+xml'; }
+export interface SiteSettings { favicon?: Favicon; legalUpdated?: string; privacyEmail?: string; privacy?: InformationPage; licenses?: InformationPage; }

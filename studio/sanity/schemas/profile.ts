@@ -19,6 +19,7 @@ export const portfolioProfile = defineType({
       ],
     }),
     defineField({ name: 'socials', title: 'Social', type: 'array', of: [defineArrayMember({ type: 'portfolioSocial' })] }),
+    stringField('contactsTitle', 'Titolo della sezione contatti'),
   ],
   preview: { select: { title: 'nickname', subtitle: 'headline' } },
 });

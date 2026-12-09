@@ -1,10 +1,11 @@
-import type { Period, PortfolioImage, Project } from '../domain/models.ts';
+import type { Period, PortfolioImage, Project, ProjectCategory } from '../domain/models.ts';
 import { portfolioCopy } from '../config/portfolio.ts';
 
 export interface DisplayImage { src: string; alt: string; srcSet?: string; width?: number; height?: number; }
 export interface ProjectCardModel {
   title: string; slug: string; summary: string; role?: string; technologies: readonly string[];
   year?: string; tags?: readonly string[]; featured?: boolean; image?: DisplayImage;
+  category?: ProjectCategory;
 }
 
 export function toDisplayImage(image: PortfolioImage): DisplayImage {
@@ -16,6 +17,7 @@ export function toProjectCard(project: Project): ProjectCardModel {
     title: project.title, slug: project.slug, summary: project.summary, technologies: project.stack.slice(0, 3),
     ...(project.role ? { role: project.role } : {}), ...(project.year ? { year: project.year } : {}),
     tags: project.tags, featured: project.featured,
+    ...(project.category ? { category: structuredClone(project.category) } : {}),
     ...(project.gallery[0] ? { image: toDisplayImage(project.gallery[0]) } : {}),
   };
 }

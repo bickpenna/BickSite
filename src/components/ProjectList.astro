@@ -7,6 +7,5 @@ import { toProjectCard } from '../presentation/portfolio';
 interface Props { projects: Project[]; headingLevel?: 'h2' | 'h3'; }
 const { projects, headingLevel = 'h2' } = Astro.props;
 const copy = portfolioCopy.projects;
-const tones = ['blue', 'green', 'red'] as const;
 ---
-{projects.length > 0 ? <div class="project-grid archive-grid">{projects.map((project, index) => <ProjectCard project={toProjectCard(project)} detailLabel={copy.detail} headingLevel={headingLevel} tone={tones[index % tones.length]} />)}</div> : <EmptyProjects title={copy.emptyTitle} description={copy.emptyDescription} headingLevel={headingLevel} />}
+{projects.length > 0 ? <div class="project-grid archive-grid">{projects.map((project) => <ProjectCard project={toProjectCard(project)} detailLabel={copy.detail} headingLevel={headingLevel} />)}</div> : <EmptyProjects title={copy.emptyTitle} description={copy.emptyDescription} headingLevel={headingLevel} />}

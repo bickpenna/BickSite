@@ -27,25 +27,25 @@ export const portfolioDemo: PortfolioData = {
   },
   projects: [
     {
-      id: 'demo-bottega', title: 'Bottega di quartiere', slug: 'bottega-di-quartiere', year: '2026', featured: true,
+      category: {id:'lavori',title:'Lavori',color:'#1d4ed8'}, id: 'demo-bottega', title: 'Bottega di quartiere', slug: 'bottega-di-quartiere', year: '2026', featured: true,
       summary: 'Un piccolo laboratorio, una storia da raccontare. Un sito essenziale per farsi conoscere e trovare le informazioni al primo colpo.',
       description: ['Un progetto dimostrativo dedicato a una bottega immaginaria: presentare il lavoro, i servizi e i modi per entrare in contatto con un linguaggio semplice.', 'La struttura accompagna dalle informazioni essenziali agli approfondimenti. I contenuti sono organizzati per essere aggiornati senza intervenire sul codice.', 'Il punto di partenza è la lettura da telefono: una gerarchia chiara, testi curati e un percorso breve verso le informazioni utili.'],
       role: 'Progettazione e sviluppo', tags: ['Siti vetrina'], stack: ['Astro', 'TypeScript', 'CSS'], links: {}, gallery: [],
     },
     {
-      id: 'demo-spazio', title: 'Spazio comune', slug: 'spazio-comune', year: '2026', featured: true,
+      category: {id:'pro-bono',title:'Pro bono',color:'#15803d'}, id: 'demo-spazio', title: 'Spazio comune', slug: 'spazio-comune', year: '2026', featured: true,
       summary: 'Notizie, iniziative e persone di un’associazione. Uno spazio ordinato che può crescere insieme alle attività.',
       description: ['Un portale dimostrativo per un’associazione immaginaria, pensato per dare ordine alle notizie e rendere visibili le iniziative.', 'Il CMS permette di pubblicare articoli ed eventi con una struttura coerente. L’interfaccia mette al centro la leggibilità e la possibilità di orientarsi.', 'Il lavoro sui contenuti precede quello sulle pagine: cosa serve sapere, dove cercarlo e come mantenerlo aggiornato.'],
       role: 'Architettura dei contenuti e sviluppo', tags: ['Associazioni'], stack: ['Astro', 'Sanity', 'TypeScript'], links: {}, gallery: [],
     },
     {
-      id: 'demo-passi', title: 'Piccoli passi', slug: 'piccoli-passi', year: '2025', featured: false,
+      category: {id:'progetti-universitari',title:'Progetti universitari',color:'#dc2626'}, id: 'demo-passi', title: 'Piccoli passi', slug: 'piccoli-passi', year: '2025', featured: false,
       summary: 'Uno strumento leggero per tenere insieme attività e priorità. Meno cose da gestire, più spazio per quelle importanti.',
       description: ['Una web app dimostrativa per organizzare le attività senza aggiungere complessità.', 'Le interazioni si concentrano sulle operazioni frequenti: annotare, riordinare e ritrovare un’attività. I componenti condividono regole visive e di comportamento.', 'Il progetto esplora il rapporto tra feedback immediato e interfacce prevedibili, con particolare attenzione all’utilizzo da tastiera.'],
       role: 'Interfaccia e sviluppo frontend', tags: ['Web app'], stack: ['TypeScript', 'React', 'CSS'], links: {}, gallery: [],
     },
     {
-      id: 'demo-diario', title: 'Diario di progetto', slug: 'diario-di-progetto', year: '2025', featured: false,
+      category: {id:'personali',title:'Progetti personali',color:'#111827'}, id: 'demo-diario', title: 'Diario di progetto', slug: 'diario-di-progetto', year: '2025', featured: false,
       summary: 'Un archivio per raccogliere note, decisioni e materiali. Per ricordare anche il percorso, oltre al risultato.',
       description: ['Un esperimento dimostrativo nato per raccogliere gli appunti di un progetto in un solo posto.', 'Un modello dati esplicito separa i contenuti dal modo in cui vengono mostrati. L’archivio rimane consultabile anche con pochi elementi.', 'Il risultato è una base semplice da estendere, senza introdurre funzioni che non servono ancora.'],
       role: 'Modellazione dei dati e sviluppo', tags: ['Web app', 'Esperimenti'], stack: ['Astro', 'TypeScript'], links: {}, gallery: [],

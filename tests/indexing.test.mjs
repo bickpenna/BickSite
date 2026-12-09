@@ -27,5 +27,5 @@ test('gli endpoint generano robots e sitemap senza dati CMS o flag di anteprima'
   assert.match(response.headers.get('Content-Type'), /text\/plain/);
   const xml = await sitemap({site});
   assert.match(xml.headers.get('Content-Type'), /application\/xml/);
-  assert.equal(await xml.text(), sitemapXml(site, [], publication.staticPaths, true));
+  assert.equal(await xml.text(), sitemapXml(site, [], publication.staticPaths.filter(path=>path!=='licenze/'), false));
 });

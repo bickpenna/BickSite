@@ -1,17 +1,17 @@
 ---
 import PortfolioLayout from './PortfolioLayout.astro';
-import { publication } from '../config/publication';
+import type { SiteSettings } from '../domain/models';
 interface Section { readonly id: string; readonly title: string; readonly paragraphs: readonly string[]; readonly links: readonly { label: string; href: string }[]; }
-interface Props { title: string; description: string; sections?: readonly Section[]; noindex?: boolean; }
-const { title, description, sections = [], noindex = false } = Astro.props;
+interface Props { title: string; description: string; sections?: readonly Section[]; noindex?: boolean; updated?: string; draftPreview?: boolean; siteSettings?: SiteSettings | null; }
+const { title, description, sections = [], noindex = false, updated, draftPreview = false, siteSettings } = Astro.props;
 ---
-<PortfolioLayout title={title} description={description} noindex={noindex}>
+<PortfolioLayout title={title} description={description} noindex={noindex} draftPreview={draftPreview} siteSettings={siteSettings}>
   <article class="information-page">
     <header class="information-heading">
       <p class="eyebrow green">A MARGINE DEL SITO</p>
       <h1>{title}</h1>
       <p class="page-introduction">{description}</p>
-      <p class="information-updated">Ultimo aggiornamento: {publication.updated}</p>
+      {updated && <p class="information-updated">Ultimo aggiornamento: {updated}</p>}
     </header>
     <slot />
     {sections.map((section) => <section id={section.id} aria-labelledby={`${section.id}-title`}>

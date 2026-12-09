@@ -3,6 +3,15 @@ import { normalizeImage, normalizeProfile, normalizeProject, normalizeProjects, 
 import { list, record } from '../../domain/validation.ts';
 import type { ContentPolicy } from '../../domain/validation.ts';
 import { defaultSanityPolicy } from './policy.ts';
+import { normalizeSiteSettings } from '../../domain/site-settings.ts';
+
+export function mapSiteSettings(value: unknown, policy: ContentPolicy = defaultSanityPolicy) {
+  if (value == null) return null;
+  const entry = record(value, 'siteSettings');
+  const image = entry.favicon == null ? undefined : record(entry.favicon, 'favicon');
+  const asset = image?.asset == null ? undefined : record(image.asset, 'favicon.asset');
+  return normalizeSiteSettings({ ...entry, favicon: asset?.url == null ? undefined : { url: asset.url, mimeType: asset.mimeType } }, policy);
+}
 
 export function mapProfile(value: unknown, policy: ContentPolicy = defaultSanityPolicy) {
   if (value == null) return null;

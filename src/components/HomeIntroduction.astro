@@ -1,4 +1,5 @@
 ---
+import SiteLink from './SiteLink.astro';
 import type { Profile } from '../domain/models';
 import ContentImage from './ContentImage.astro';
 import SocialLinks from './SocialLinks.astro';
@@ -14,7 +15,7 @@ const base = import.meta.env.BASE_URL;
     <p class="eyebrow red">{copy.eyebrow}</p>
     <h1 id="home-title">{profile ? <>{copy.greeting}<br /><mark>{profile.firstName} {profile.lastName}.</mark></> : copy.title}</h1>
     <p class="home-summary" data-home-description>{profile?.shortBio ?? copy.introduction}</p>
-    <div class="home-actions"><a class="button" href={`${base}cv/`}>{copy.resumeLink}</a><a class="text-link" href={`${base}progetti/`}>{copy.projectsLink}</a></div>
+    <div class="home-actions"><SiteLink class="button" href={`${base}cv/`}>{copy.resumeLink}</SiteLink><SiteLink class="text-link" href={`${base}progetti/`}>{copy.projectsLink}</SiteLink></div>
     {profile && profile.socials.some(social => social.featured) && <section class="home-contacts" aria-labelledby="home-contacts-title"><h2 id="home-contacts-title">{profile.contactsTitle ?? portfolioCopy.resume.contacts}</h2><SocialLinks socials={profile.socials.filter(social => social.featured)} /></section>}
   </div>
   {profile?.image && <figure class="home-portrait">

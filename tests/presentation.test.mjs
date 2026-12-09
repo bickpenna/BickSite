@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { formatPartialDate, formatPeriod, toDisplayImage, toProjectCard } from '../src/presentation/portfolio.ts';
+import { formatPartialDate, formatPeriod, toDisplayImage, toProjectCard, projectChapterId } from '../src/presentation/portfolio.ts';
+
+test('gli ID dei capitoli conservano gli URL già usati nei racconti e nei link editoriali', () => {
+  assert.equal(projectChapterId(0), 'case-chapter-0');
+  assert.equal(projectChapterId(1), 'case-chapter-1');
+  assert.equal(projectChapterId(12), 'case-chapter-12');
+});
 
 test('le date mostrate conservano anni e mesi, senza aggiungere precisione', () => {
   assert.equal(formatPartialDate('2024'), '2024');

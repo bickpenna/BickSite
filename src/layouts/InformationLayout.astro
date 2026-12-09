@@ -1,4 +1,5 @@
 ---
+import SiteLink from '../components/SiteLink.astro';
 import PortfolioLayout from './PortfolioLayout.astro';
 import type { SiteSettings } from '../domain/models';
 interface Section { readonly id: string; readonly title: string; readonly paragraphs: readonly string[]; readonly links: readonly { label: string; href: string }[]; }
@@ -17,7 +18,7 @@ const { title, description, sections = [], noindex = false, updated, draftPrevie
     {sections.map((section) => <section id={section.id} aria-labelledby={`${section.id}-title`}>
       <h2 id={`${section.id}-title`}>{section.title}</h2>
       {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-      {section.links.length > 0 && <ul>{section.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>}
+      {section.links.length > 0 && <ul>{section.links.map((link) => <li><SiteLink href={link.href}>{link.label}</SiteLink></li>)}</ul>}
     </section>)}
   </article>
 </PortfolioLayout>

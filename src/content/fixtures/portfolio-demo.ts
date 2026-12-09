@@ -29,7 +29,7 @@ export const portfolioDemo: PortfolioData = {
     {
       category: {id:'lavori',title:'Lavori',color:'#1d4ed8'}, id: 'demo-bottega', title: 'Bottega di quartiere', slug: 'bottega-di-quartiere', year: '2026', featured: true,
       summary: 'Un piccolo laboratorio, una storia da raccontare. Un sito essenziale per farsi conoscere e trovare le informazioni al primo colpo.',
-      description: ['Un progetto dimostrativo dedicato a una bottega immaginaria: presentare il lavoro, i servizi e i modi per entrare in contatto con un linguaggio semplice.', 'La struttura accompagna dalle informazioni essenziali agli approfondimenti. I contenuti sono organizzati per essere aggiornati senza intervenire sul codice.', 'Il punto di partenza è la lettura da telefono: una gerarchia chiara, testi curati e un percorso breve verso le informazioni utili.'],
+      description: ['Un progetto dimostrativo dedicato a una bottega immaginaria: presentare il lavoro, i servizi e i modi per entrare in contatto con un linguaggio semplice.', 'La struttura accompagna dalle informazioni essenziali agli approfondimenti. I contenuti sono organizzati per essere aggiornati senza intervenire sul codice.', 'Il punto di partenza è la lettura da telefono: una gerarchia chiara, testi curati e un percorso breve verso le informazioni utili. Prova i collegamenti: [curriculum](/cv/), [inizio del progetto](#project-title) e [GitHub](https://github.com/).'],
       role: 'Progettazione e sviluppo', tags: ['Siti vetrina'], stack: ['Astro', 'TypeScript', 'CSS'], links: {}, gallery: [],
     },
     {

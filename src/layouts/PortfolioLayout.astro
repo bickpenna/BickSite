@@ -57,7 +57,7 @@ const links = [
     <SiteHeader brand={portfolioCopy.brand} links={links} />
     {previewNotice && <aside class="demo-notice"><div class="container">{previewNotice}</div></aside>}
     <main class="container" id="contenuto" tabindex="-1"><slot /></main>
-    <SiteFooter brand={portfolioCopy.brand} content={portfolioCopy.footer} />
+    <SiteFooter content={portfolioCopy.footer} />
     <ImageViewer />
     <script>
       import { initPaperGrid } from '../scripts/paper-grid';

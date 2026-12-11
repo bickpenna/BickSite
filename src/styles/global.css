@@ -4,7 +4,7 @@
 @font-face { font-family: "Spline Sans Mono"; src: url("../assets/fonts/spline-sans-mono.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 
 :root {
-  --paper: #fff; --grid: #e2e8f0; --ink-black: #111827; --ink-blue: #1d4ed8; --ink-red: #dc2626; --ink-green: #15803d;
+  --paper: #fff; --grid: #e2e8f0; --ink-black: #111827; --ink-blue: #151a88; --ink-red: #dc2626; --ink-green: #15803d;
   --paper-step: 1rem;
   --highlight-yellow: #fef08a; --highlight-green: #bbf7d0; --highlight-pink: #fbcfe8; --highlight-blue: #bae6fd;
   --font-display: "Permanent Marker", cursive; --font-body: "Truculenta", sans-serif; --font-label: "Spline Sans Mono", monospace;
@@ -62,8 +62,8 @@ nav { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); font: .
 .project-link { margin-top: auto; padding-top: var(--space-md); border-top: 2px dashed var(--grid); }
 .site-footer { background: var(--paper); }
 .footer-content { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md) var(--space-xl); padding-block: 1.25rem; }
-.footer-content .brand { font-size: 1.25rem; }
-.footer-content p { max-width: 27rem; margin-top: .25rem; font-size: 1rem; line-height: 1.35; }
+.footer-note { display: flex; align-items: baseline; gap: .4rem; max-width: 27rem; color: var(--ink-black); font-size: 1rem; line-height: 1.35; }
+.footer-note .brand-asterisk { flex-shrink: 0; color: var(--ink-red); font-size: 1.5rem; line-height: 1; }
 .footer-links { flex-wrap: wrap; justify-content: flex-end; width: auto; gap: .25rem 1rem; margin-inline-start: auto; font-size: .75rem; }
 .footer-links a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 

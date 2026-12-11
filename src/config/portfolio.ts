@@ -5,7 +5,7 @@ export const portfolioCopy = {
   navigation: { home: 'Home', projects: 'Progetti', resume: 'Chi sono & CV' },
   demo: 'Anteprima con dati dimostrativi. Progetti, persone ed esperienze sono esempi.',
   draftPreview: 'Anteprima locale con contenuti in bozza. Le modifiche non sono pubblicate.',
-  footer: { description: 'Idee, percorsi e cose costruite. Un appunto alla volta.' },
+  footer: { description: "Don't be evil. For real though." },
   images: { open: 'Apri immagine', title: 'Immagine ingrandita', close: 'Chiudi', zoom: 'Ingrandisci', fit: 'Adatta alla finestra', error: 'Non riesco a caricare l’immagine. Puoi chiudere questa finestra e riprovare.' },
   home: {
     title: 'Il mio spazio', eyebrow: 'QUALCOSA SU DI ME', greeting: 'Ciao, sono',

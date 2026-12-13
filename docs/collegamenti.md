@@ -63,4 +63,4 @@ Per nuovi collegamenti usare `SiteLink`, senza assegnare manualmente un colore. 
 
 La demo locale del progetto **Bottega di quartiere** contiene un paragrafo con tutte e tre le destinazioni, nella descrizione espandibile. Usa soltanto fixture dichiarate e non modifica i contenuti del CMS.
 
-Le prove automatiche predisposte coprono classificazione, URL non ammessi, sintassi vuota o incompleta, escaping e integrazione nei paragrafi e nelle schede. L’esecuzione della pipeline e la verifica browser avvengono dopo l’approvazione dell’anteprima, secondo le istruzioni del progetto.
+I test coprono classificazione, URL non ammessi, sintassi vuota o incompleta, escaping e integrazione nei paragrafi e nelle schede. Pipeline e verifica browser vanno ripetute sulla revisione da consegnare dopo l'approvazione dell'anteprima, secondo il flusso descritto in [pubblicazione.md](pubblicazione.md).

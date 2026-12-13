@@ -116,8 +116,30 @@ export interface PortfolioData {
   projects?: Project[];
 }
 
-export interface ProjectCategory { id: string; title: string; color: string; }
-export interface InformationSection { id: string; title: string; paragraphs: string[]; links: { label: string; href: string }[]; }
-export interface InformationPage { title: string; description: string; sections: InformationSection[]; }
-export interface Favicon { url: string; mimeType: 'image/png' | 'image/svg+xml'; }
-export interface SiteSettings { favicon?: Favicon; legalUpdated?: string; privacyEmail?: string; privacy?: InformationPage; licenses?: InformationPage; }
+export interface ProjectCategory {
+  id: string;
+  title: string;
+  color: string;
+}
+export interface InformationSection {
+  id: string;
+  title: string;
+  paragraphs: string[];
+  links: { label: string; href: string }[];
+}
+export interface InformationPage {
+  title: string;
+  description: string;
+  sections: InformationSection[];
+}
+export interface Favicon {
+  url: string;
+  mimeType: 'image/png' | 'image/svg+xml';
+}
+export interface SiteSettings {
+  favicon?: Favicon;
+  legalUpdated?: string;
+  privacyEmail?: string;
+  privacy?: InformationPage;
+  licenses?: InformationPage;
+}

@@ -6,9 +6,12 @@ function portfolioDevelopmentPages() {
   return {
     name: 'portfolio-development-pages',
     hooks: {
-      'astro:config:setup': ({ command }) => { development = command === 'dev'; },
+      'astro:config:setup': ({ command }) => {
+        development = command === 'dev';
+      },
       'astro:route:setup': ({ route }) => {
-        if (development && route.component.endsWith('/progetti/[slug].astro')) route.prerender = false;
+        if (development && route.component.endsWith('/progetti/[slug].astro'))
+          route.prerender = false;
       },
     },
   };

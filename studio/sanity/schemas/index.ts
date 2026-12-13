@@ -5,4 +5,11 @@ import { portfolioProject } from './project';
 import { portfolioProjectCategory } from './category';
 import { siteSettingsSchemas } from './site-settings';
 
-export const portfolioSchemas = [...portfolioObjects, ...siteSettingsSchemas, portfolioProfile, portfolioResume, portfolioProject, portfolioProjectCategory];
+export const portfolioSchemas = [
+  ...portfolioObjects,
+  ...siteSettingsSchemas,
+  portfolioProfile,
+  portfolioResume,
+  portfolioProject,
+  portfolioProjectCategory,
+];

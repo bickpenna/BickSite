@@ -4,18 +4,47 @@ import PortfolioLayout from '../layouts/PortfolioLayout.astro';
 import HomeIntroduction from '../components/HomeIntroduction.astro';
 import ProjectList from '../components/ProjectList.astro';
 import EmptyProjects from '../components/EmptyProjects.astro';
-import { getPortfolioRepository, isPortfolioDemo, isPortfolioDraftPreview } from '../content/portfolio-repository';
+import {
+  getPortfolioRepository,
+  isPortfolioDemo,
+  isPortfolioDraftPreview,
+} from '../content/portfolio-repository';
 import { HOME_PROJECT_LIMIT, portfolioCopy } from '../config/portfolio';
 const repository = await getPortfolioRepository();
 const [profile, projects] = await Promise.all([repository.getProfile(), repository.getProjects()]);
-const featuredProjects = projects.filter((project) => project.featured).slice(0, HOME_PROJECT_LIMIT);
+const featuredProjects = projects
+  .filter((project) => project.featured)
+  .slice(0, HOME_PROJECT_LIMIT);
 const copy = portfolioCopy.home;
 const title = profile ? `${profile.firstName} ${profile.lastName}` : copy.title;
 ---
-<PortfolioLayout title={title} description={profile?.shortBio ?? copy.introduction} demo={isPortfolioDemo} draftPreview={isPortfolioDraftPreview}>
+
+<PortfolioLayout
+  title={title}
+  description={profile?.shortBio ?? copy.introduction}
+  demo={isPortfolioDemo}
+  draftPreview={isPortfolioDraftPreview}
+>
   <HomeIntroduction profile={profile} />
   <section class="home-featured" id="progetti-in-evidenza" aria-labelledby="home-projects-title">
-    <header class="home-featured-heading"><div><p class="eyebrow green">{copy.featuredEyebrow}</p><h2 id="home-projects-title">{copy.featuredTitle}</h2><p>{copy.featuredIntroduction}</p></div><SiteLink class="text-link" href={`${import.meta.env.BASE_URL}progetti/`}>{copy.allProjects}</SiteLink></header>
-    {featuredProjects.length > 0 ? <ProjectList projects={featuredProjects} headingLevel="h3" /> : <EmptyProjects title={copy.emptyTitle} description={copy.emptyDescription} headingLevel="h3" />}
+    <header class="home-featured-heading">
+      <div>
+        <p class="eyebrow green">{copy.featuredEyebrow}</p>
+        <h2 id="home-projects-title">{copy.featuredTitle}</h2>
+        <p>{copy.featuredIntroduction}</p>
+      </div>
+      <SiteLink class="text-link" href={`${import.meta.env.BASE_URL}progetti/`}>
+        {copy.allProjects}
+      </SiteLink>
+    </header>
+    {featuredProjects.length > 0 ? (
+      <ProjectList projects={featuredProjects} headingLevel="h3" />
+    ) : (
+      <EmptyProjects
+        title={copy.emptyTitle}
+        description={copy.emptyDescription}
+        headingLevel="h3"
+      />
+    )}
   </section>
 </PortfolioLayout>

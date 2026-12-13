@@ -6,7 +6,16 @@ export function initImageViewer(document: Document, window: Window): () => void 
   const caption = dialog?.querySelector<HTMLElement>('[data-image-viewer-caption]');
   const error = dialog?.querySelector<HTMLElement>('[data-image-viewer-error]');
   const zoomButton = dialog?.querySelector<HTMLButtonElement>('[data-image-viewer-zoom]');
-  if (!dialog || !closeButton || !stage || !caption || !error || !zoomButton || typeof dialog.showModal !== 'function') return () => {};
+  if (
+    !dialog ||
+    !closeButton ||
+    !stage ||
+    !caption ||
+    !error ||
+    !zoomButton ||
+    typeof dialog.showModal !== 'function'
+  )
+    return () => {};
   const viewer = dialog;
   const closeControl = closeButton;
   const zoomControl = zoomButton;
@@ -38,13 +47,31 @@ export function initImageViewer(document: Document, window: Window): () => void 
   }
 
   function open(event: MouseEvent) {
-    const trigger = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[data-image-zoom]');
-    if (!trigger || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || viewer.open) return;
+    const trigger = (event.target as Element | null)?.closest?.<HTMLAnchorElement>(
+      'a[data-image-zoom]',
+    );
+    if (
+      !trigger ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      viewer.open
+    )
+      return;
     event.preventDefault();
     opener = trigger;
     position = { left: window.scrollX, top: window.scrollY };
     previousStyle = document.body.getAttribute('style');
-    Object.assign(document.body.style, { position: 'fixed', top: `-${position.top}px`, left: `-${position.left}px`, width: '100%', overflow: 'hidden' });
+    Object.assign(document.body.style, {
+      position: 'fixed',
+      top: `-${position.top}px`,
+      left: `-${position.left}px`,
+      width: '100%',
+      overflow: 'hidden',
+    });
     image.alt = trigger.querySelector('img')?.alt ?? trigger.getAttribute('aria-label') ?? '';
     captionText.textContent = trigger.dataset.imageCaption ?? image.alt;
     errorText.hidden = true;
@@ -57,14 +84,25 @@ export function initImageViewer(document: Document, window: Window): () => void 
   function zoom() {
     const expanded = canvas.classList.toggle('is-zoomed');
     zoomControl.setAttribute('aria-pressed', String(expanded));
-    zoomControl.textContent = expanded ? zoomControl.dataset.fitLabel ?? '' : zoomControl.dataset.zoomLabel ?? '';
+    zoomControl.textContent = expanded
+      ? (zoomControl.dataset.fitLabel ?? '')
+      : (zoomControl.dataset.zoomLabel ?? '');
     canvas.scrollTo({ left: 0, top: 0, behavior: 'instant' });
   }
 
-  function close() { viewer.close(); }
-  function cancel(event: Event) { event.preventDefault(); close(); }
-  function backdrop(event: MouseEvent) { if (event.target === dialog) close(); }
-  function loaded() { canvas.removeAttribute('aria-busy'); }
+  function close() {
+    viewer.close();
+  }
+  function cancel(event: Event) {
+    event.preventDefault();
+    close();
+  }
+  function backdrop(event: MouseEvent) {
+    if (event.target === dialog) close();
+  }
+  function loaded() {
+    canvas.removeAttribute('aria-busy');
+  }
   function failed() {
     if (!viewer.open) return;
     canvas.removeAttribute('aria-busy');

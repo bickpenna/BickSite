@@ -4,18 +4,57 @@ import ResumeSidebar from '../components/ResumeSidebar.astro';
 import ResumeBody from '../components/ResumeBody.astro';
 import ResumeDocument from '../components/ResumeDocument.astro';
 import EmptyProjects from '../components/EmptyProjects.astro';
-import { getPortfolioRepository, isPortfolioDemo, isPortfolioDraftPreview } from '../content/portfolio-repository';
+import {
+  getPortfolioRepository,
+  isPortfolioDemo,
+  isPortfolioDraftPreview,
+} from '../content/portfolio-repository';
 import { portfolioCopy } from '../config/portfolio';
 import '../styles/resume-print.css';
 const repository = await getPortfolioRepository();
 const [profile, resume] = await Promise.all([repository.getProfile(), repository.getResume()]);
 const copy = portfolioCopy.resume;
-const hasContent = !!profile || !!resume && Object.values(resume).some((section) => Array.isArray(section) && section.length > 0);
+const hasContent =
+  !!profile ||
+  (!!resume &&
+    Object.values(resume).some((section) => Array.isArray(section) && section.length > 0));
 ---
-<PortfolioLayout title={copy.title} description={profile?.shortBio ?? copy.introduction} demo={isPortfolioDemo} draftPreview={isPortfolioDraftPreview}>
+
+<PortfolioLayout
+  title={copy.title}
+  description={profile?.shortBio ?? copy.introduction}
+  demo={isPortfolioDemo}
+  draftPreview={isPortfolioDraftPreview}
+>
   <div class:list={['resume-screen', { 'has-resume-document': hasContent }]}>
-    <header class="resume-intro"><div><p class="eyebrow red">{copy.eyebrow}</p><h1>Il mio <mark>percorso.</mark></h1><p class="page-introduction">{copy.introduction}</p></div>{hasContent && <button class="button print-button" type="button" data-print-resume hidden>{copy.print}</button>}</header>
-    {hasContent ? <div class="resume-grid"><ResumeSidebar profile={profile} resume={resume} /><ResumeBody profile={profile} resume={resume} /></div> : <section class="resume-empty"><EmptyProjects title={copy.emptyTitle} description={copy.emptyDescription} headingLevel="h2" /></section>}
+    <header class="resume-intro">
+      <div>
+        <p class="eyebrow red">{copy.eyebrow}</p>
+        <h1>
+          Il mio <mark>percorso.</mark>
+        </h1>
+        <p class="page-introduction">{copy.introduction}</p>
+      </div>
+      {hasContent && (
+        <button class="button print-button" type="button" data-print-resume hidden>
+          {copy.print}
+        </button>
+      )}
+    </header>
+    {hasContent ? (
+      <div class="resume-grid">
+        <ResumeSidebar profile={profile} resume={resume} />
+        <ResumeBody profile={profile} resume={resume} />
+      </div>
+    ) : (
+      <section class="resume-empty">
+        <EmptyProjects
+          title={copy.emptyTitle}
+          description={copy.emptyDescription}
+          headingLevel="h2"
+        />
+      </section>
+    )}
   </div>
   {hasContent && <ResumeDocument profile={profile} resume={resume} />}
 </PortfolioLayout>
@@ -24,8 +63,12 @@ const hasContent = !!profile || !!resume && Object.values(resume).some((section)
   if (button) {
     const originalTitle = document.title;
     const resume = document.querySelector<HTMLElement>('[data-resume-document]');
-    window.addEventListener('beforeprint', () => { document.title = resume?.dataset.documentTitle ?? originalTitle; });
-    window.addEventListener('afterprint', () => { document.title = originalTitle; });
+    window.addEventListener('beforeprint', () => {
+      document.title = resume?.dataset.documentTitle ?? originalTitle;
+    });
+    window.addEventListener('afterprint', () => {
+      document.title = originalTitle;
+    });
     button.hidden = false;
     button.addEventListener('click', () => window.print());
   }

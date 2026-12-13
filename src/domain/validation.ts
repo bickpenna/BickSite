@@ -17,7 +17,8 @@ export function record(value: unknown, field: string): Record<string, unknown> {
 }
 
 export function text(value: unknown, field: string): string {
-  if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${field}: expected non-empty text`);
+  if (typeof value !== 'string' || !value.trim())
+    throw new TypeError(`${field}: expected non-empty text`);
   return value.trim();
 }
 
@@ -45,7 +46,7 @@ export function boolean(value: unknown, field: string): boolean {
 
 /** Omit absent fields altogether, including with exactOptionalPropertyTypes enabled. */
 export function optional<K extends string, T>(key: K, value: T | undefined): Partial<Record<K, T>> {
-  return value === undefined ? {} : { [key]: value } as Record<K, T>;
+  return value === undefined ? {} : ({ [key]: value } as Record<K, T>);
 }
 
 export function optionalBoolean(value: unknown, field: string): boolean | undefined {
@@ -71,32 +72,46 @@ export function period(entry: Record<string, unknown>) {
   const startDate = partialDate(entry.startDate, 'startDate');
   const endDate = partialDate(entry.endDate, 'endDate');
   const isCurrent = boolean(entry.isCurrent, 'isCurrent');
-  if (isCurrent && endDate !== undefined) throw new TypeError('endDate: current entries cannot have an end date');
+  if (isCurrent && endDate !== undefined)
+    throw new TypeError('endDate: current entries cannot have an end date');
   if (startDate !== undefined && endDate !== undefined) {
     const precision = Math.min(startDate.length, endDate.length);
-    if (startDate.slice(0, precision) > endDate.slice(0, precision)) throw new TypeError('endDate: precedes startDate');
+    if (startDate.slice(0, precision) > endDate.slice(0, precision))
+      throw new TypeError('endDate: precedes startDate');
   }
   return { ...optional('startDate', startDate), ...optional('endDate', endDate), isCurrent };
 }
 
 export function slug(value: unknown): string {
   const result = text(value, 'slug');
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(result)) throw new TypeError('slug: expected a lowercase path segment');
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(result))
+    throw new TypeError('slug: expected a lowercase path segment');
   return result;
 }
 
 export function httpsUrl(value: unknown, hosts: readonly string[], field: string): string {
   const source = text(value, field);
   // URL() repairs some malformed URLs; reject those instead of silently repairing them.
-  if (!/^https:\/\//i.test(source) || /[\s\\]/.test(source)) throw new TypeError(`${field}: expected an HTTPS URL`);
+  if (!/^https:\/\//i.test(source) || /[\s\\]/.test(source))
+    throw new TypeError(`${field}: expected an HTTPS URL`);
   const url = new URL(source);
-  if (url.protocol !== 'https:' || url.username || url.password || url.port || !hosts.includes(url.hostname)) {
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.port ||
+    !hosts.includes(url.hostname)
+  ) {
     throw new TypeError(`${field}: URL host or credentials not allowed`);
   }
   return url.href;
 }
 
-export function optionalUrl(value: unknown, hosts: readonly string[], field: string): string | undefined {
+export function optionalUrl(
+  value: unknown,
+  hosts: readonly string[],
+  field: string,
+): string | undefined {
   const source = optionalText(value, field);
   return source === undefined ? undefined : httpsUrl(source, hosts, field);
 }

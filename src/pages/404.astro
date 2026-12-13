@@ -4,11 +4,19 @@ import PortfolioLayout from '../layouts/PortfolioLayout.astro';
 import { publication } from '../config/publication';
 const copy = publication.notFound;
 ---
+
 <PortfolioLayout title="Pagina non trovata" description={copy.description} noindex errorPage>
   <section class="information-page not-found">
     <p class="eyebrow red">ERRORE 404</p>
     <h1>{copy.title}</h1>
     <p class="page-introduction">{copy.description}</p>
-    <div class="home-actions"><SiteLink class="button" href={import.meta.env.BASE_URL}>{copy.home}</SiteLink><SiteLink class="text-link" href={`${import.meta.env.BASE_URL}progetti/`}>{copy.projects}</SiteLink></div>
+    <div class="home-actions">
+      <SiteLink class="button" href={import.meta.env.BASE_URL}>
+        {copy.home}
+      </SiteLink>
+      <SiteLink class="text-link" href={`${import.meta.env.BASE_URL}progetti/`}>
+        {copy.projects}
+      </SiteLink>
+    </div>
   </section>
 </PortfolioLayout>

@@ -5,23 +5,52 @@ import ResumeEducation from './ResumeEducation.astro';
 import ResumeLicenses from './ResumeLicenses.astro';
 import SectionLink from './SectionLink.astro';
 import { portfolioCopy } from '../config/portfolio';
-interface Props { profile: Profile | null; resume: Resume | null; }
+interface Props {
+  profile: Profile | null;
+  resume: Resume | null;
+}
 const { profile, resume } = Astro.props;
 const copy = portfolioCopy.resume;
 const sections = [
   { id: 'esperienze', title: resume?.workTitle ?? copy.work, visible: !!resume?.work.length },
-  { id: 'volontariato', title: resume?.volunteerTitle ?? copy.volunteer, visible: !!resume?.volunteer.length },
+  {
+    id: 'volontariato',
+    title: resume?.volunteerTitle ?? copy.volunteer,
+    visible: !!resume?.volunteer.length,
+  },
   { id: 'formazione', title: copy.education, visible: !!resume?.education.length },
   { id: 'certificazioni', title: 'Certificazioni', visible: !!resume?.licenses.length },
 ].filter((section) => section.visible);
 ---
+
 <div class="resume-body">
-  {profile && <section class="resume-about" aria-labelledby="profile-introduction-title"><p class="eyebrow green">QUALCOSA SU DI ME</p><h2 id="profile-introduction-title">Piacere, {profile.firstName}.</h2><p class="resume-lead">{profile.shortBio}</p>{profile.fullBio.map((paragraph) => <p>{paragraph}</p>)}</section>}
-  {sections.length > 0 && <nav class="resume-index" aria-label="Sezioni del curriculum">{sections.map((section) => <SectionLink targetId={section.id} label={section.title} />)}</nav>}
-  {resume && <>
-    <ResumeTimeline id="esperienze" title={resume.workTitle ?? copy.work} items={resume.work} />
-    <ResumeTimeline id="volontariato" title={resume.volunteerTitle ?? copy.volunteer} items={resume.volunteer} />
-    <ResumeEducation items={resume.education} />
-    <ResumeLicenses items={resume.licenses} />
-  </>}
+  {profile && (
+    <section class="resume-about" aria-labelledby="profile-introduction-title">
+      <p class="eyebrow green">QUALCOSA SU DI ME</p>
+      <h2 id="profile-introduction-title">Piacere, {profile.firstName}.</h2>
+      <p class="resume-lead">{profile.shortBio}</p>
+      {profile.fullBio.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </section>
+  )}
+  {sections.length > 0 && (
+    <nav class="resume-index" aria-label="Sezioni del curriculum">
+      {sections.map((section) => (
+        <SectionLink targetId={section.id} label={section.title} />
+      ))}
+    </nav>
+  )}
+  {resume && (
+    <>
+      <ResumeTimeline id="esperienze" title={resume.workTitle ?? copy.work} items={resume.work} />
+      <ResumeTimeline
+        id="volontariato"
+        title={resume.volunteerTitle ?? copy.volunteer}
+        items={resume.volunteer}
+      />
+      <ResumeEducation items={resume.education} />
+      <ResumeLicenses items={resume.licenses} />
+    </>
+  )}
 </div>

@@ -9,7 +9,11 @@ interface Props {
 
 const { targetId, label } = Astro.props;
 ---
-<SiteLink class="section-link" href={`#${targetId}`}><BrandAsterisk slot="marker" />{label}</SiteLink>
+
+<SiteLink class="section-link" href={`#${targetId}`}>
+  <BrandAsterisk slot="marker" />
+  {label}
+</SiteLink>
 
 <style>
   .section-link {
@@ -24,6 +28,6 @@ const { targetId, label } = Astro.props;
   .section-link :global(.brand-asterisk) {
     flex-shrink: 0;
     font-size: 1.5em;
-    line-height: .7;
+    line-height: 0.7;
   }
 </style>

@@ -4,8 +4,28 @@ import ProjectCard from './ProjectCard.astro';
 import EmptyProjects from './EmptyProjects.astro';
 import { portfolioCopy } from '../config/portfolio';
 import { toProjectCard } from '../presentation/portfolio';
-interface Props { projects: Project[]; headingLevel?: 'h2' | 'h3'; }
+interface Props {
+  projects: Project[];
+  headingLevel?: 'h2' | 'h3';
+}
 const { projects, headingLevel = 'h2' } = Astro.props;
 const copy = portfolioCopy.projects;
 ---
-{projects.length > 0 ? <div class="project-grid archive-grid">{projects.map((project) => <ProjectCard project={toProjectCard(project)} detailLabel={copy.detail} headingLevel={headingLevel} />)}</div> : <EmptyProjects title={copy.emptyTitle} description={copy.emptyDescription} headingLevel={headingLevel} />}
+
+{projects.length > 0 ? (
+  <div class="project-grid archive-grid">
+    {projects.map((project) => (
+      <ProjectCard
+        project={toProjectCard(project)}
+        detailLabel={copy.detail}
+        headingLevel={headingLevel}
+      />
+    ))}
+  </div>
+) : (
+  <EmptyProjects
+    title={copy.emptyTitle}
+    description={copy.emptyDescription}
+    headingLevel={headingLevel}
+  />
+)}

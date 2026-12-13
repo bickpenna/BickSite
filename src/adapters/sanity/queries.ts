@@ -6,7 +6,8 @@ export const profileQuery = `*[_type == "portfolioProfile" && _id == "portfolioP
   contactsTitle, socials[]{platform, handle, url, featured}
 }`;
 
-const experience = '{role, organization, employmentType, location, startDate, endDate, isCurrent, periodLabel, summary, highlights}';
+const experience =
+  '{role, organization, employmentType, location, startDate, endDate, isCurrent, periodLabel, summary, highlights}';
 export const resumeQuery = `*[_type == "portfolioResume" && _id == "portfolioResume"][0]{
   workTitle, volunteerTitle,
   work[]${experience}, volunteer[]${experience},

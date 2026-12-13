@@ -18,7 +18,11 @@ export interface PortfolioEnvironment {
 
 export function portfolioPreview(environment: PortfolioEnvironment) {
   const demo = environment.DEV === true && environment.PORTFOLIO_DEMO === 'true';
-  const draftPreview = !demo && environment.DEV === true && environment.PORTFOLIO_SOURCE === 'sanity' && environment.PORTFOLIO_PREVIEW_DRAFTS === 'true';
+  const draftPreview =
+    !demo &&
+    environment.DEV === true &&
+    environment.PORTFOLIO_SOURCE === 'sanity' &&
+    environment.PORTFOLIO_PREVIEW_DRAFTS === 'true';
   return { demo, draftPreview };
 }
 
@@ -37,16 +41,29 @@ export async function createPortfolioRepository(
   if (source !== 'sanity') throw new TypeError('PORTFOLIO_SOURCE deve essere local oppure sanity.');
   const projectId = environment.SANITY_PROJECT_ID;
   const dataset = environment.SANITY_DATASET;
-  if (!projectId || !dataset) throw new TypeError('Configurare SANITY_PROJECT_ID e SANITY_DATASET per il portfolio.');
-  const linkHosts = (environment.PORTFOLIO_LINK_HOSTS ?? '').split(',').map((host) => host.trim()).filter(Boolean);
+  if (!projectId || !dataset)
+    throw new TypeError('Configurare SANITY_PROJECT_ID e SANITY_DATASET per il portfolio.');
+  const linkHosts = (environment.PORTFOLIO_LINK_HOSTS ?? '')
+    .split(',')
+    .map((host) => host.trim())
+    .filter(Boolean);
   const token = environment.SANITY_API_READ_TOKEN || undefined;
-  if (draftPreview && !token) throw new TypeError('SANITY_API_READ_TOKEN è necessario per l’anteprima locale delle bozze.');
-  const client = clientFactory({ projectId, dataset, apiVersion: '2026-03-01', perspective: draftPreview ? 'drafts' : 'published', useCdn: false, token });
+  if (draftPreview && !token)
+    throw new TypeError('SANITY_API_READ_TOKEN è necessario per l’anteprima locale delle bozze.');
+  const client = clientFactory({
+    projectId,
+    dataset,
+    apiVersion: '2026-03-01',
+    perspective: draftPreview ? 'drafts' : 'published',
+    useCdn: false,
+    token,
+  });
   return new SanityAdapter(client, { linkHosts, imageHosts: ['cdn.sanity.io'] });
 }
 
 const environment: PortfolioEnvironment = import.meta.env ?? {};
-export const { demo: isPortfolioDemo, draftPreview: isPortfolioDraftPreview } = portfolioPreview(environment);
+export const { demo: isPortfolioDemo, draftPreview: isPortfolioDraftPreview } =
+  portfolioPreview(environment);
 export function getPortfolioRepository(): Promise<PortfolioRepository> {
   return createPortfolioRepository(environment);
 }

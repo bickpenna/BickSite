@@ -1,13 +1,15 @@
-const textSelector = 'h1, h2, h3, p, dt, dd, li, .period-label, a.text-link, .section-link > .link-label, .project-chapters-label';
+const textSelector =
+  'h1, h2, h3, p, dt, dd, li, .period-label, a.text-link, .section-link > .link-label, .project-chapters-label';
 // These surfaces cover the graph paper; keep their existing typography and spacing.
-const coveredSelector = '.paper-card, .portfolio-figure, .home-portrait, .project-visual, .project-story-details, .information-draft, .empty-projects, .category-tag, .tags, .social-links, .button, .is-current, .resume-document';
+const coveredSelector =
+  '.paper-card, .portfolio-figure, .home-portrait, .project-visual, .project-story-details, .information-draft, .empty-projects, .category-tag, .tags, .social-links, .button, .is-current, .resume-document';
 
 export function paperMetrics(leading: number, baseline: number, step: number) {
   if (![leading, baseline, step].every(Number.isFinite) || leading <= 0 || step <= 0) return null;
   const remainder = ((baseline % step) + step) % step;
   return {
     leading: Math.ceil(leading / step) * step,
-    shift: remainder < .01 || step - remainder < .01 ? 0 : step - remainder,
+    shift: remainder < 0.01 || step - remainder < 0.01 ? 0 : step - remainder,
   };
 }
 
@@ -15,14 +17,14 @@ export function paperMetrics(leading: number, baseline: number, step: number) {
 export function initPaperGrid(document: Document, window: Window): () => void {
   const main = document.querySelector('main');
   if (!main) return () => {};
-  const elements = [...main.querySelectorAll<HTMLElement>(textSelector)].filter(element =>
-    !element.closest(coveredSelector) && !element.querySelector(textSelector),
+  const elements = [...main.querySelectorAll<HTMLElement>(textSelector)].filter(
+    (element) => !element.closest(coveredSelector) && !element.querySelector(textSelector),
   );
   const ruler = document.createElement('span');
   ruler.className = 'paper-grid-ruler';
   ruler.setAttribute('aria-hidden', 'true');
   document.body.append(ruler);
-  const entries = elements.map(element => {
+  const entries = elements.map((element) => {
     const probe = document.createElement('span');
     probe.className = 'paper-grid-probe';
     probe.setAttribute('aria-hidden', 'true');
@@ -41,7 +43,10 @@ export function initPaperGrid(document: Document, window: Window): () => void {
     // Read the original responsive styles in one batch before changing layout.
     const styles = entries.map(({ element }) => {
       const style = window.getComputedStyle(element);
-      return { metrics: paperMetrics(Number.parseFloat(style.lineHeight), 0, step), padding: style.paddingBottom };
+      return {
+        metrics: paperMetrics(Number.parseFloat(style.lineHeight), 0, step),
+        padding: style.paddingBottom,
+      };
     });
     entries.forEach(({ element }, index) => {
       const style = styles[index]!;
@@ -52,10 +57,14 @@ export function initPaperGrid(document: Document, window: Window): () => void {
       element.setAttribute('data-paper-text', '');
     });
     // Translation does not change flow, so every baseline can be read before any shift is written.
-    const shifts = entries.map(({ probe }) => probe.getClientRects().length
-      ? paperMetrics(step, probe.getBoundingClientRect().top + window.scrollY, step)?.shift ?? 0
-      : 0);
-    entries.forEach(({ element }, index) => element.style.setProperty('--paper-shift', `${shifts[index]}px`));
+    const shifts = entries.map(({ probe }) =>
+      probe.getClientRects().length
+        ? (paperMetrics(step, probe.getBoundingClientRect().top + window.scrollY, step)?.shift ?? 0)
+        : 0,
+    );
+    entries.forEach(({ element }, index) =>
+      element.style.setProperty('--paper-shift', `${shifts[index]}px`),
+    );
   }
 
   function schedule() {
@@ -87,7 +96,8 @@ export function initPaperGrid(document: Document, window: Window): () => void {
     for (const { element, probe } of entries) {
       probe.remove();
       element.removeAttribute('data-paper-text');
-      for (const property of ['--paper-leading', '--paper-padding-end', '--paper-shift']) element.style.removeProperty(property);
+      for (const property of ['--paper-leading', '--paper-padding-end', '--paper-shift'])
+        element.style.removeProperty(property);
     }
   };
 }

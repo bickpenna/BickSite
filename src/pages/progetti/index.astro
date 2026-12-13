@@ -2,17 +2,44 @@
 import SiteLink from '../../components/SiteLink.astro';
 import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
 import ProjectList from '../../components/ProjectList.astro';
-import { getPortfolioRepository, isPortfolioDemo, isPortfolioDraftPreview } from '../../content/portfolio-repository';
+import {
+  getPortfolioRepository,
+  isPortfolioDemo,
+  isPortfolioDraftPreview,
+} from '../../content/portfolio-repository';
 import { portfolioCopy } from '../../config/portfolio';
 const repository = await getPortfolioRepository();
 const projects = await repository.getProjects();
 const copy = portfolioCopy.projects;
 ---
-<PortfolioLayout title={copy.title} description={copy.introduction} demo={isPortfolioDemo} draftPreview={isPortfolioDraftPreview}>
+
+<PortfolioLayout
+  title={copy.title}
+  description={copy.introduction}
+  demo={isPortfolioDemo}
+  draftPreview={isPortfolioDraftPreview}
+>
   <header class="archive-intro">
-    <div><p class="eyebrow red">{copy.eyebrow}</p><h1>Tutti i <mark>progetti.</mark></h1><p class="page-introduction">{copy.introduction}</p></div>
-    <p class="archive-note">{copy.note}<span aria-hidden="true">*</span></p>
+    <div>
+      <p class="eyebrow red">{copy.eyebrow}</p>
+      <h1>
+        Tutti i <mark>progetti.</mark>
+      </h1>
+      <p class="page-introduction">{copy.introduction}</p>
+    </div>
+    <p class="archive-note">
+      {copy.note}
+      <span aria-hidden="true">*</span>
+    </p>
   </header>
-  <section class="archive-content" aria-label="Archivio dei progetti"><ProjectList projects={projects} /></section>
-  <aside class="portfolio-closing"><span aria-hidden="true">*</span><p>{copy.closing}</p><SiteLink class="text-link" href={`${import.meta.env.BASE_URL}cv/`}>{copy.resumeLink}</SiteLink></aside>
+  <section class="archive-content" aria-label="Archivio dei progetti">
+    <ProjectList projects={projects} />
+  </section>
+  <aside class="portfolio-closing">
+    <span aria-hidden="true">*</span>
+    <p>{copy.closing}</p>
+    <SiteLink class="text-link" href={`${import.meta.env.BASE_URL}cv/`}>
+      {copy.resumeLink}
+    </SiteLink>
+  </aside>
 </PortfolioLayout>

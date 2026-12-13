@@ -11,11 +11,34 @@ import '../styles/global.css';
 import '../styles/portfolio.css';
 import '../styles/links.css';
 import '../styles/paper-grid.css';
-interface Props { title: string; description: string; demo?: boolean; draftPreview?: boolean; noindex?: boolean; errorPage?: boolean; siteSettings?: SiteSettings | null; }
-const { title, description, demo = false, draftPreview = false, noindex = false, errorPage = false, siteSettings: suppliedSettings } = Astro.props;
-const settings = suppliedSettings === undefined ? await (await getPortfolioRepository()).getSiteSettings() : suppliedSettings;
+interface Props {
+  title: string;
+  description: string;
+  demo?: boolean;
+  draftPreview?: boolean;
+  noindex?: boolean;
+  errorPage?: boolean;
+  siteSettings?: SiteSettings | null;
+}
+const {
+  title,
+  description,
+  demo = false,
+  draftPreview = false,
+  noindex = false,
+  errorPage = false,
+  siteSettings: suppliedSettings,
+} = Astro.props;
+const settings =
+  suppliedSettings === undefined
+    ? await (await getPortfolioRepository()).getSiteSettings()
+    : suppliedSettings;
 const favicon = settings?.favicon;
-const previewNotice = demo ? portfolioCopy.demo : draftPreview ? portfolioCopy.draftPreview : undefined;
+const previewNotice = demo
+  ? portfolioCopy.demo
+  : draftPreview
+    ? portfolioCopy.draftPreview
+    : undefined;
 const base = import.meta.env.BASE_URL;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const pageTitle = `${title} | ${portfolioCopy.brand}`;
@@ -26,13 +49,21 @@ const links = [
   { label: portfolioCopy.navigation.resume, href: `${base}cv/` },
 ];
 ---
+
 <!doctype html>
 <html lang="it">
   <head>
-    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{pageTitle}</title><meta name="description" content={description} />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
     {!errorPage && <link rel="canonical" href={canonical} />}
-    <link rel="icon" type={favicon?.mimeType ?? 'image/svg+xml'} href={favicon?.url ?? `${base}favicon.svg`} sizes={favicon?.mimeType === 'image/png' ? undefined : 'any'} />
+    <link
+      rel="icon"
+      type={favicon?.mimeType ?? 'image/svg+xml'}
+      href={favicon?.url ?? `${base}favicon.svg`}
+      sizes={favicon?.mimeType === 'image/png' ? undefined : 'any'}
+    />
     <meta name="theme-color" content="#ffffff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta property="og:type" content="website" />
@@ -53,10 +84,18 @@ const links = [
     {(previewNotice || noindex) && <meta name="robots" content="noindex, nofollow" />}
   </head>
   <body class="portfolio-shell">
-    <SiteLink class="skip-link" href="#contenuto">Vai al contenuto</SiteLink>
+    <SiteLink class="skip-link" href="#contenuto">
+      Vai al contenuto
+    </SiteLink>
     <SiteHeader brand={portfolioCopy.brand} links={links} />
-    {previewNotice && <aside class="demo-notice"><div class="container">{previewNotice}</div></aside>}
-    <main class="container" id="contenuto" tabindex="-1"><slot /></main>
+    {previewNotice && (
+      <aside class="demo-notice">
+        <div class="container">{previewNotice}</div>
+      </aside>
+    )}
+    <main class="container" id="contenuto" tabindex="-1">
+      <slot />
+    </main>
     <SiteFooter content={portfolioCopy.footer} />
     <ImageViewer />
     <script>

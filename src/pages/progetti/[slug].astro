@@ -9,7 +9,11 @@ import ProjectStory from '../../components/ProjectStory.astro';
 import BrandAsterisk from '../../components/BrandAsterisk.astro';
 import ProjectIndex from '../../components/ProjectIndex.astro';
 import { projectChapterId } from '../../presentation/portfolio';
-import { getPortfolioRepository, isPortfolioDemo, isPortfolioDraftPreview } from '../../content/portfolio-repository';
+import {
+  getPortfolioRepository,
+  isPortfolioDemo,
+  isPortfolioDraftPreview,
+} from '../../content/portfolio-repository';
 import { slug as readProjectSlug } from '../../domain/validation';
 import { portfolioCopy } from '../../config/portfolio';
 
@@ -19,14 +23,19 @@ export async function getStaticPaths() {
   return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
 }
 
-interface Props { project?: Project; }
+interface Props {
+  project?: Project;
+}
 let project = Astro.props.project;
 if (import.meta.env.DEV) {
   let projectSlug: string;
-  try { projectSlug = readProjectSlug(Astro.params.slug); }
-  catch { return new Response('Progetto non trovato', { status: 404 }); }
+  try {
+    projectSlug = readProjectSlug(Astro.params.slug);
+  } catch {
+    return new Response('Progetto non trovato', { status: 404 });
+  }
   const repository = await getPortfolioRepository();
-  project = await repository.getProject(projectSlug) ?? undefined;
+  project = (await repository.getProject(projectSlug)) ?? undefined;
 }
 if (!project) return new Response('Progetto non trovato', { status: 404 });
 const copy = portfolioCopy.projects;
@@ -41,60 +50,161 @@ const links = [
   { url: project.links.repoUrl, label: copy.repository },
   { url: project.links.demoUrl, label: copy.demo },
 ].filter((link) => link.url);
-const sections = hasStory ? story.flatMap((section, index) => [
-  { id: projectChapterId(index), label: section.title },
-  ...(index === 0 && comparison ? [{ id: 'project-comparison', label: copy.comparison }] : []),
-]) : [
-  ...(hasDescription ? [{ id: 'project-description', label: copy.description }] : []),
-  ...(comparison ? [{ id: 'project-comparison', label: copy.comparison }] : []),
-  ...(!hasStory && screens.length ? [{ id: 'project-gallery', label: copy.gallery }] : []),
-];
+const sections = hasStory
+  ? story.flatMap((section, index) => [
+      { id: projectChapterId(index), label: section.title },
+      ...(index === 0 && comparison ? [{ id: 'project-comparison', label: copy.comparison }] : []),
+    ])
+  : [
+      ...(hasDescription ? [{ id: 'project-description', label: copy.description }] : []),
+      ...(comparison ? [{ id: 'project-comparison', label: copy.comparison }] : []),
+      ...(!hasStory && screens.length ? [{ id: 'project-gallery', label: copy.gallery }] : []),
+    ];
 ---
-<PortfolioLayout title={project.title} description={project.summary} demo={isPortfolioDemo} draftPreview={isPortfolioDraftPreview}>
-  <article class="project-detail" aria-labelledby="project-title" style={project.category ? `--project-color: ${project.category.color}` : undefined}>
-    <SiteLink class="text-link archive-back" href={`${import.meta.env.BASE_URL}progetti/`}>{copy.back}</SiteLink>
+
+<PortfolioLayout
+  title={project.title}
+  description={project.summary}
+  demo={isPortfolioDemo}
+  draftPreview={isPortfolioDraftPreview}
+>
+  <article
+    class="project-detail"
+    aria-labelledby="project-title"
+    style={project.category ? `--project-color: ${project.category.color}` : undefined}
+  >
+    <SiteLink class="text-link archive-back" href={`${import.meta.env.BASE_URL}progetti/`}>
+      {copy.back}
+    </SiteLink>
     <header class="project-detail-header">
       <div class="project-heading">
-        {project.category && <p class="category-tag"><BrandAsterisk />{project.category.title}</p>}
+        {project.category && (
+          <p class="category-tag">
+            <BrandAsterisk />
+            {project.category.title}
+          </p>
+        )}
         {project.tags.length > 0 && <p class="eyebrow green">{project.tags.join(' · ')}</p>}
-        <h1 id="project-title"><mark>{project.title}</mark></h1>
+        <h1 id="project-title">
+          <mark>{project.title}</mark>
+        </h1>
         <p class="page-introduction">{project.summary}</p>
-        {links.length > 0 && <div class="project-destinations">{links.map((link, index) => <SiteLink class:list={[index === 0 ? 'button' : 'text-link']} href={link.url!}>{link.label}</SiteLink>)}</div>}
+        {links.length > 0 && (
+          <div class="project-destinations">
+            {links.map((link, index) => (
+              <SiteLink class:list={[index === 0 ? 'button' : 'text-link']} href={link.url!}>
+                {link.label}
+              </SiteLink>
+            ))}
+          </div>
+        )}
       </div>
-      {(project.role || project.year) && <dl class="project-facts">
-        {project.role && <div><dt>{copy.role}</dt><dd>{project.role}</dd></div>}
-        {project.year && <div><dt>{copy.year}</dt><dd>{project.year}</dd></div>}
-      </dl>}
+      {(project.role || project.year) && (
+        <dl class="project-facts">
+          {project.role && (
+            <div>
+              <dt>{copy.role}</dt>
+              <dd>{project.role}</dd>
+            </div>
+          )}
+          {project.year && (
+            <div>
+              <dt>{copy.year}</dt>
+              <dd>{project.year}</dd>
+            </div>
+          )}
+        </dl>
+      )}
     </header>
     <div class="project-cover">
-      {cover ? <PortfolioFigure image={cover} eager sizes="(max-width: 48rem) 100vw, 85vw" /> : <ProjectVisual title={project.title} />}
+      {cover ? (
+        <PortfolioFigure image={cover} eager sizes="(max-width: 48rem) 100vw, 85vw" />
+      ) : (
+        <ProjectVisual title={project.title} />
+      )}
     </div>
     <ProjectIndex sections={sections} />
     <div class="project-story">
       {hasStory && <ProjectStory sections={story} comparison={comparison} />}
-      {!hasStory && hasDescription && <section id="project-description" class="project-overview" aria-labelledby="project-description-title">
-        <div><p class="eyebrow red">{copy.overviewEyebrow}</p><h2 id="project-description-title">{copy.designChoices}</h2></div>
-        <details class="project-description project-story-details">
-          <summary>{copy.readStory}<span aria-hidden="true">+</span></summary>
-          <div class="project-longform">{project.description?.map((paragraph) => <p><InlineLinks text={paragraph} /></p>)}</div>
-        </details>
-      </section>}
-      {!hasStory && comparison && <section id="project-comparison" class="project-comparison" aria-labelledby="comparison-title">
-        <header class="project-section-heading"><p class="eyebrow green">{copy.comparisonEyebrow}</p><h2 id="comparison-title">{copy.comparison}</h2></header>
-        <div class="project-comparison-grid">
-          {comparison.beforeImage && <PortfolioFigure image={comparison.beforeImage} label={copy.before} />}
-          {comparison.afterImage && <PortfolioFigure image={comparison.afterImage} label={copy.after} />}
-        </div>
-      </section>}
-      {!hasStory && screens.length > 0 && <section id="project-gallery" class="project-gallery" aria-labelledby="gallery-title">
-        <header class="project-section-heading"><p class="eyebrow red">{copy.galleryEyebrow}</p><h2 id="gallery-title">{copy.gallery}</h2></header>
-        <div class="project-gallery-grid">{screens.map((image, index) => <PortfolioFigure image={image} label={String(index + 1).padStart(2, '0')} />)}</div>
-      </section>}
+      {!hasStory && hasDescription && (
+        <section
+          id="project-description"
+          class="project-overview"
+          aria-labelledby="project-description-title"
+        >
+          <div>
+            <p class="eyebrow red">{copy.overviewEyebrow}</p>
+            <h2 id="project-description-title">{copy.designChoices}</h2>
+          </div>
+          <details class="project-description project-story-details">
+            <summary>
+              {copy.readStory}
+              <span aria-hidden="true">+</span>
+            </summary>
+            <div class="project-longform">
+              {project.description?.map((paragraph) => (
+                <p>
+                  <InlineLinks text={paragraph} />
+                </p>
+              ))}
+            </div>
+          </details>
+        </section>
+      )}
+      {!hasStory && comparison && (
+        <section
+          id="project-comparison"
+          class="project-comparison"
+          aria-labelledby="comparison-title"
+        >
+          <header class="project-section-heading">
+            <p class="eyebrow green">{copy.comparisonEyebrow}</p>
+            <h2 id="comparison-title">{copy.comparison}</h2>
+          </header>
+          <div class="project-comparison-grid">
+            {comparison.beforeImage && (
+              <PortfolioFigure image={comparison.beforeImage} label={copy.before} />
+            )}
+            {comparison.afterImage && (
+              <PortfolioFigure image={comparison.afterImage} label={copy.after} />
+            )}
+          </div>
+        </section>
+      )}
+      {!hasStory && screens.length > 0 && (
+        <section id="project-gallery" class="project-gallery" aria-labelledby="gallery-title">
+          <header class="project-section-heading">
+            <p class="eyebrow red">{copy.galleryEyebrow}</p>
+            <h2 id="gallery-title">{copy.gallery}</h2>
+          </header>
+          <div class="project-gallery-grid">
+            {screens.map((image, index) => (
+              <PortfolioFigure image={image} label={String(index + 1).padStart(2, '0')} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
-    {project.stack.length > 0 && <details class="project-tools paper-card">
-      <summary>{copy.technicalDetails}<span aria-hidden="true">+</span></summary>
-      <div><h2>{copy.stack}</h2><ul class="tags">{project.stack.map((item) => <li>{item}</li>)}</ul></div>
-    </details>}
-    <footer class="project-return"><SiteLink class="text-link" href={`${import.meta.env.BASE_URL}progetti/`}>{copy.back}</SiteLink></footer>
+    {project.stack.length > 0 && (
+      <details class="project-tools paper-card">
+        <summary>
+          {copy.technicalDetails}
+          <span aria-hidden="true">+</span>
+        </summary>
+        <div>
+          <h2>{copy.stack}</h2>
+          <ul class="tags">
+            {project.stack.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </details>
+    )}
+    <footer class="project-return">
+      <SiteLink class="text-link" href={`${import.meta.env.BASE_URL}progetti/`}>
+        {copy.back}
+      </SiteLink>
+    </footer>
   </article>
 </PortfolioLayout>

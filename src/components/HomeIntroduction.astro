@@ -5,22 +5,64 @@ import ContentImage from './ContentImage.astro';
 import SocialLinks from './SocialLinks.astro';
 import { portfolioCopy } from '../config/portfolio';
 import { toDisplayImage } from '../presentation/portfolio';
-interface Props { profile: Profile | null; }
+interface Props {
+  profile: Profile | null;
+}
 const { profile } = Astro.props;
 const copy = portfolioCopy.home;
 const base = import.meta.env.BASE_URL;
 ---
-<section class:list={['home-introduction', { 'with-image': !!profile?.image }]} aria-labelledby="home-title">
+
+<section
+  class:list={['home-introduction', { 'with-image': !!profile?.image }]}
+  aria-labelledby="home-title"
+>
   <div class="home-introduction-copy">
     <p class="eyebrow red">{copy.eyebrow}</p>
-    <h1 id="home-title">{profile ? <>{copy.greeting}<br /><mark>{profile.firstName} {profile.lastName}.</mark></> : copy.title}</h1>
-    <p class="home-summary" data-home-description>{profile?.shortBio ?? copy.introduction}</p>
-    <div class="home-actions"><SiteLink class="button" href={`${base}cv/`}>{copy.resumeLink}</SiteLink><SiteLink class="text-link" href={`${base}progetti/`}>{copy.projectsLink}</SiteLink></div>
-    {profile && profile.socials.some(social => social.featured) && <section class="home-contacts" aria-labelledby="home-contacts-title"><h2 id="home-contacts-title">{profile.contactsTitle ?? portfolioCopy.resume.contacts}</h2><SocialLinks socials={profile.socials.filter(social => social.featured)} /></section>}
+    <h1 id="home-title">
+      {profile ? (
+        <>
+          {copy.greeting}
+          <br />
+          <mark>
+            {profile.firstName} {profile.lastName}.
+          </mark>
+        </>
+      ) : (
+        copy.title
+      )}
+    </h1>
+    <p class="home-summary" data-home-description>
+      {profile?.shortBio ?? copy.introduction}
+    </p>
+    <div class="home-actions">
+      <SiteLink class="button" href={`${base}cv/`}>
+        {copy.resumeLink}
+      </SiteLink>
+      <SiteLink class="text-link" href={`${base}progetti/`}>
+        {copy.projectsLink}
+      </SiteLink>
+    </div>
+    {profile && profile.socials.some((social) => social.featured) && (
+      <section class="home-contacts" aria-labelledby="home-contacts-title">
+        <h2 id="home-contacts-title">{profile.contactsTitle ?? portfolioCopy.resume.contacts}</h2>
+        <SocialLinks socials={profile.socials.filter((social) => social.featured)} />
+      </section>
+    )}
   </div>
-  {profile?.image && <figure class="home-portrait">
-    <span class="paper-tape" aria-hidden="true"></span>
-    <div class="home-image-frame"><ContentImage image={toDisplayImage(profile.image)} sizes="(max-width: 48rem) 90vw, 40vw" eager fullSize zoomable={false} /></div>
-    {profile.image.caption && <figcaption>{profile.image.caption}</figcaption>}
-  </figure>}
+  {profile?.image && (
+    <figure class="home-portrait">
+      <span class="paper-tape" aria-hidden="true"></span>
+      <div class="home-image-frame">
+        <ContentImage
+          image={toDisplayImage(profile.image)}
+          sizes="(max-width: 48rem) 90vw, 40vw"
+          eager
+          fullSize
+          zoomable={false}
+        />
+      </div>
+      {profile.image.caption && <figcaption>{profile.image.caption}</figcaption>}
+    </figure>
+  )}
 </section>

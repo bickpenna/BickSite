@@ -2,13 +2,22 @@
 import SiteLink from './SiteLink.astro';
 import PenDivider from './PenDivider.astro';
 import BrandAsterisk from './BrandAsterisk.astro';
-interface Props { content: { description: string }; }
+interface Props {
+  content: { description: string };
+}
 const { content } = Astro.props;
 ---
+
 <footer class="site-footer">
   <PenDivider double />
   <div class="container footer-content">
-    <p class="footer-note" lang="en"><BrandAsterisk /><span>{content.description}</span></p>
-    <nav class="footer-links" aria-label="Informazioni sul sito"><SiteLink href={`${import.meta.env.BASE_URL}privacy/`}>Privacy e cookie</SiteLink><SiteLink href={`${import.meta.env.BASE_URL}licenze/`}>Licenze e crediti</SiteLink></nav>
+    <p class="footer-note" lang="en">
+      <BrandAsterisk />
+      <span>{content.description}</span>
+    </p>
+    <nav class="footer-links" aria-label="Informazioni sul sito">
+      <SiteLink href={`${import.meta.env.BASE_URL}privacy/`}>Privacy e cookie</SiteLink>
+      <SiteLink href={`${import.meta.env.BASE_URL}licenze/`}>Licenze e crediti</SiteLink>
+    </nav>
   </div>
 </footer>

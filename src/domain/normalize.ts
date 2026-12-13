@@ -1,12 +1,41 @@
-import type { Contact, Education, Experience, Language, License, PortfolioImage, Profile, Project, ProjectStorySection, Resume, SkillGroup, Social } from './models.ts';
-import { boolean, defaultContentPolicy, httpsUrl, list, optional, optionalBoolean, optionalText, optionalUrl, period, record, slug, text, texts, year } from './validation.ts';
+import type {
+  Contact,
+  Education,
+  Experience,
+  Language,
+  License,
+  PortfolioImage,
+  Profile,
+  Project,
+  ProjectStorySection,
+  Resume,
+  SkillGroup,
+  Social,
+} from './models.ts';
+import {
+  boolean,
+  defaultContentPolicy,
+  httpsUrl,
+  list,
+  optional,
+  optionalBoolean,
+  optionalText,
+  optionalUrl,
+  period,
+  record,
+  slug,
+  text,
+  texts,
+  year,
+} from './validation.ts';
 import type { ContentPolicy } from './validation.ts';
 import { normalizeProjectCategory } from './site-settings.ts';
 
 export function normalizeContact(value: unknown, email = false): Contact {
   const entry = record(value, 'contact');
   const result = text(entry.value, 'contact.value');
-  if (email && !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(result)) throw new TypeError('contact.value: invalid email');
+  if (email && !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(result))
+    throw new TypeError('contact.value: invalid email');
   return { value: result, isPublic: boolean(entry.isPublic, 'contact.isPublic') };
 }
 
@@ -20,7 +49,10 @@ export function normalizeSocial(value: unknown, policy: ContentPolicy): Social {
   };
 }
 
-export function normalizeProfile(value: unknown, policy: ContentPolicy = defaultContentPolicy): Profile {
+export function normalizeProfile(
+  value: unknown,
+  policy: ContentPolicy = defaultContentPolicy,
+): Profile {
   const entry = record(value, 'profile');
   const location = record(entry.location, 'location');
   const contacts = entry.contacts == null ? {} : record(entry.contacts, 'contacts');
@@ -38,7 +70,10 @@ export function normalizeProfile(value: unknown, policy: ContentPolicy = default
       ...optional('country', optionalText(location.country, 'location.country')),
     },
     contacts: {
-      ...optional('email', contacts.email == null ? undefined : normalizeContact(contacts.email, true)),
+      ...optional(
+        'email',
+        contacts.email == null ? undefined : normalizeContact(contacts.email, true),
+      ),
       ...optional('phone', contacts.phone == null ? undefined : normalizeContact(contacts.phone)),
     },
     socials: list(entry.socials, 'socials').map((item) => normalizeSocial(item, policy)),
@@ -125,29 +160,53 @@ export function normalizeImage(value: unknown, policy: ContentPolicy): Portfolio
   };
 }
 
-export function normalizeProjectStorySection(value: unknown, policy: ContentPolicy): ProjectStorySection {
+export function normalizeProjectStorySection(
+  value: unknown,
+  policy: ContentPolicy,
+): ProjectStorySection {
   const entry = record(value, 'project.story.section');
   return {
     title: text(entry.title, 'project.story.title'),
     paragraphs: texts(entry.paragraphs, 'project.story.paragraphs'),
-    images: list(entry.images, 'project.story.images').map((image) => normalizeImage(image, policy)),
+    images: list(entry.images, 'project.story.images').map((image) =>
+      normalizeImage(image, policy),
+    ),
   };
 }
 
-export function normalizeProject(value: unknown, policy: ContentPolicy = defaultContentPolicy): Project {
+export function normalizeProject(
+  value: unknown,
+  policy: ContentPolicy = defaultContentPolicy,
+): Project {
   const entry = record(value, 'project');
   const links = entry.links == null ? {} : record(entry.links, 'links');
-  const comparison = entry.redesignComparison == null ? {} : record(entry.redesignComparison, 'redesignComparison');
-  const beforeImage = comparison.beforeImage == null ? undefined : normalizeImage(comparison.beforeImage, policy);
-  const afterImage = comparison.afterImage == null ? undefined : normalizeImage(comparison.afterImage, policy);
+  const comparison =
+    entry.redesignComparison == null ? {} : record(entry.redesignComparison, 'redesignComparison');
+  const beforeImage =
+    comparison.beforeImage == null ? undefined : normalizeImage(comparison.beforeImage, policy);
+  const afterImage =
+    comparison.afterImage == null ? undefined : normalizeImage(comparison.afterImage, policy);
   return {
     id: text(entry.id, 'project.id'),
     title: text(entry.title, 'project.title'),
     slug: slug(entry.slug),
     summary: text(entry.summary, 'project.summary'),
-    ...optional('category', entry.category == null ? undefined : normalizeProjectCategory(entry.category)),
-    ...optional('description', entry.description == null ? undefined : texts(entry.description, 'description')),
-    ...optional('story', entry.story == null ? undefined : list(entry.story, 'project.story').map((section) => normalizeProjectStorySection(section, policy))),
+    ...optional(
+      'category',
+      entry.category == null ? undefined : normalizeProjectCategory(entry.category),
+    ),
+    ...optional(
+      'description',
+      entry.description == null ? undefined : texts(entry.description, 'description'),
+    ),
+    ...optional(
+      'story',
+      entry.story == null
+        ? undefined
+        : list(entry.story, 'project.story').map((section) =>
+            normalizeProjectStorySection(section, policy),
+          ),
+    ),
     ...optional('role', optionalText(entry.role, 'project.role')),
     ...optional('year', year(entry.year, 'project.year')),
     featured: boolean(entry.featured, 'project.featured'),
@@ -158,20 +217,30 @@ export function normalizeProject(value: unknown, policy: ContentPolicy = default
       ...optional('repoUrl', optionalUrl(links.repoUrl, policy.linkHosts, 'links.repoUrl')),
       ...optional('demoUrl', optionalUrl(links.demoUrl, policy.linkHosts, 'links.demoUrl')),
     },
-    ...optional('redesignComparison', beforeImage === undefined && afterImage === undefined ? undefined : {
-      ...optional('beforeImage', beforeImage), ...optional('afterImage', afterImage),
-    }),
+    ...optional(
+      'redesignComparison',
+      beforeImage === undefined && afterImage === undefined
+        ? undefined
+        : {
+            ...optional('beforeImage', beforeImage),
+            ...optional('afterImage', afterImage),
+          },
+    ),
     gallery: list(entry.gallery, 'gallery').map((item) => normalizeImage(item, policy)),
   };
 }
 
-export function normalizeProjects(value: unknown, policy: ContentPolicy = defaultContentPolicy): Project[] {
+export function normalizeProjects(
+  value: unknown,
+  policy: ContentPolicy = defaultContentPolicy,
+): Project[] {
   if (!Array.isArray(value)) throw new TypeError('projects: expected an array');
   const ids = new Set<string>();
   const slugs = new Set<string>();
   return value.map((item) => {
     const project = normalizeProject(item, policy);
-    if (ids.has(project.id) || slugs.has(project.slug)) throw new TypeError('projects: duplicate id or slug');
+    if (ids.has(project.id) || slugs.has(project.slug))
+      throw new TypeError('projects: duplicate id or slug');
     ids.add(project.id);
     slugs.add(project.slug);
     return project;
